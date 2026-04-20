@@ -1,0 +1,159 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://website-factory.dev/schemas/project-marker.schema.json",
+  "title": "Website-factory project marker",
+  "description": "Contract for the .website-factory-project.json marker written at the root of every scaffolded site. Read by /run --resume, apply-brief, render-manifest, smoke-check, and the publish/deploy skills. Malformed markers are refused; the user is prompted to repair or re-scaffold.",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "markerVersion",
+    "projectSlug",
+    "chosenStarter",
+    "createdAt",
+    "workflowStatus"
+  ],
+  "properties": {
+    "$schema": { "type": "string" },
+    "markerVersion": {
+      "type": "string",
+      "description": "Marker contract version. Major bumps mean breaking changes; callers must refuse unknown majors. Current: 1.x.",
+      "pattern": "^1\\.\\d+\\.\\d+(-[\\w.]+)?$"
+    },
+    "projectSlug": {
+      "type": "string",
+      "description": "Kebab-case project identifier. Matches the workspace directory name.",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "archetype": {
+      "description": "Business archetype as captured in the brief (free-form). Distinct from productionArchetype. Null when the brief did not carry one.",
+      "type": ["string", "null"]
+    },
+    "productionArchetype": {
+      "type": "string",
+      "description": "Factory-resolved production archetype. One of the three supported families.",
+      "enum": ["brochure", "editable_brochure", "app_lite"]
+    },
+    "chosenStarter": {
+      "type": "string",
+      "description": "Starter kit id (matches starters/<id>/starter.json#id). Kebab-case.",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "stack": {
+      "type": "object",
+      "description": "Frozen snapshot of the starter's stack at scaffold time. Shape mirrors starter-manifest.schema.json#stack.",
+      "additionalProperties": true
+    },
+    "starter": {
+      "type": "object",
+      "description": "Starter version+hash snapshot recorded when copy-starter ran. Used by /run --resume to detect drift against the currently-shipped starter. Absent on markers written before marker-version 1.1.0.",
+      "additionalProperties": false,
+      "required": ["id", "hash", "copiedAt"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+        },
+        "version": {
+          "type": "string",
+          "description": "Semver pulled from starter.json at copy time. Optional — older markers won't have it.",
+          "pattern": "^\\d+\\.\\d+\\.\\d+(?:-[0-9A-Za-z.-]+)?$"
+        },
+        "hash": {
+          "type": "string",
+          "description": "sha256 hex of the starter directory contents at copy time (see hashStarterDir in scripts/lib/wf-common.mjs).",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "copiedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "briefPath": {
+      "type": "string",
+      "description": "Absolute path to the brief file used for the latest scaffold/resume. Regenerated on every resume."
+    },
+    "briefHash": {
+      "type": "string",
+      "description": "sha256 hex of the brief content at apply-brief time. Enables change detection between runs.",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "workflowStatus": {
+      "type": "object",
+      "description": "Phase → status map. Each of the nine pipeline phases gets one of the five status tokens. Phases absent from the map default to pending.",
+      "additionalProperties": false,
+      "properties": {
+        "createSite": { "$ref": "#/definitions/phaseStatus" },
+        "copyStarter": { "$ref": "#/definitions/phaseStatus" },
+        "applyBrief": { "$ref": "#/definitions/phaseStatus" },
+        "renderManifest": { "$ref": "#/definitions/phaseStatus" },
+        "smokeCheck": { "$ref": "#/definitions/phaseStatus" },
+        "build": { "$ref": "#/definitions/phaseStatus" },
+        "cms": { "$ref": "#/definitions/phaseStatus" },
+        "qa": { "$ref": "#/definitions/phaseStatus" },
+        "deploy": { "$ref": "#/definitions/phaseStatus" }
+      }
+    },
+    "artifacts": {
+      "type": "object",
+      "description": "Render-manifest output pointers, relative to project root.",
+      "additionalProperties": false,
+      "properties": {
+        "siteManifest": { "type": "string" },
+        "contentSeed": { "type": "string" },
+        "designTokens": { "type": "string" },
+        "buildStatus": { "type": "string" }
+      }
+    },
+    "todo": {
+      "type": "array",
+      "description": "Open follow-ups the pipeline produced (missing credentials, blocking-QA findings, etc.). Each entry is a free-form object; consumers read at least `id` and `blocking`.",
+      "items": { "type": "object" }
+    },
+    "history": {
+      "type": "array",
+      "description": "Append-only pipeline event log. One entry per stage boundary or resume.",
+      "items": {
+        "type": "object",
+        "required": ["at", "event"],
+        "additionalProperties": true,
+        "properties": {
+          "at": { "type": "string", "format": "date-time" },
+          "event": { "type": "string", "minLength": 1 },
+          "by": { "type": "string" }
+        }
+      }
+    },
+    "deployHost": {
+      "type": "string",
+      "description": "Host resolved by the deploy-preview skill.",
+      "enum": ["vercel", "netlify", "cloudflare", "cloudflare-pages", "node", "local"]
+    },
+    "cms": {
+      "type": "object",
+      "description": "Wiring state recorded by add-cms.",
+      "additionalProperties": true
+    },
+    "qa": {
+      "type": "object",
+      "description": "Summary recorded by qa-site.",
+      "additionalProperties": true
+    }
+  },
+  "definitions": {
+    "phaseStatus": {
+      "type": "string",
+      "enum": ["pending", "running", "complete", "failed", "skipped", "needs-credentials", "blocked-qa", "preview-ready", "published"]
+    }
+  }
+}

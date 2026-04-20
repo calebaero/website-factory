@@ -17,7 +17,10 @@ import { homedir } from 'node:os';
 // ---------- constants ----------
 
 export const MARKER_FILENAME = '.website-factory-project.json';
-export const MARKER_VERSION = '1.0.0';
+// Bumped 1.0.0 → 1.1.0 when the optional `starter` block (id/version/hash/copiedAt)
+// was added so `/run --resume` can detect starter drift. Existing 1.0.0 markers
+// stay valid — the schema accepts any 1.x.y.
+export const MARKER_VERSION = '1.1.0';
 
 // Workflow phases, in the order the factory pipeline runs them. The marker
 // file's workflowStatus object carries one key per phase with value
@@ -439,6 +442,316 @@ export function truncate(str, max = 160) {
 // Relative path, always POSIX-style for artifact fields (journal-safe).
 export function relPosix(from, to) {
   return relative(from, to).split(/\\|\//).join('/');
+}
+
+// ---------- json schema validator ----------
+
+// Hand-rolled draft-07 validator sufficient for every schema in schemas/.
+// Supports: type, enum, const, $ref (#/path), allOf/anyOf/oneOf/not, string
+// constraints (minLength/maxLength/pattern/format), numeric (minimum/maximum),
+// arrays (minItems/maxItems/uniqueItems/items), objects (required/properties/
+// additionalProperties/patternProperties/definitions).
+//
+// Intentionally NOT supported: if/then/else, dependencies, propertyNames,
+// multipleOf, exclusiveMinimum/Maximum, content*. None of these appear in our
+// schemas or in the draft-07 metaschema subset we validate against.
+//
+// Returns { valid, errors }. `errors` is an array of { path, code, message }.
+// Pass `{ root }` only when validating against a foreign schema (e.g. when
+// validating one schema file against the draft-07 metaschema); otherwise the
+// validator uses the schema itself as the $ref root.
+export function validateAgainstSchema(value, schema, { root = schema, path = '' } = {}) {
+  const errors = [];
+  _validateNode(value, schema, root, path, errors);
+  return { valid: errors.length === 0, errors };
+}
+
+function _validateNode(value, sub, root, path, errors) {
+  if (sub === true) return;
+  if (sub === false) {
+    errors.push({ path: path || '(root)', code: 'false-schema', message: 'schema is `false` — no value is valid here' });
+    return;
+  }
+  if (!sub || typeof sub !== 'object') return;
+
+  if (sub.$ref) {
+    const target = _resolveRef(sub.$ref, root);
+    if (target === undefined) {
+      errors.push({ path: path || '(root)', code: '$ref', message: `Unresolvable $ref: ${sub.$ref}` });
+    } else {
+      _validateNode(value, target, root, path, errors);
+    }
+    return;
+  }
+
+  // type check — fail-fast so downstream checks don't explode.
+  if (sub.type) {
+    const actual = _typeOf(value);
+    const types = Array.isArray(sub.type) ? sub.type : [sub.type];
+    const ok = types.some((t) => {
+      if (t === 'number') return actual === 'number' || actual === 'integer';
+      if (t === 'integer') return actual === 'integer';
+      return actual === t;
+    });
+    if (!ok) {
+      errors.push({ path: path || '(root)', code: 'type', message: `expected ${types.join(' | ')}, got ${actual}` });
+      return;
+    }
+  }
+
+  if (Array.isArray(sub.enum)) {
+    if (!sub.enum.some((e) => _deepEqual(e, value))) {
+      errors.push({ path: path || '(root)', code: 'enum', message: `value ${JSON.stringify(value)} not in [${sub.enum.map((v) => JSON.stringify(v)).join(', ')}]` });
+    }
+  }
+  if ('const' in sub) {
+    if (!_deepEqual(sub.const, value)) {
+      errors.push({ path: path || '(root)', code: 'const', message: `value ${JSON.stringify(value)} !== const ${JSON.stringify(sub.const)}` });
+    }
+  }
+
+  if (Array.isArray(sub.allOf)) {
+    for (let i = 0; i < sub.allOf.length; i++) {
+      _validateNode(value, sub.allOf[i], root, path, errors);
+    }
+  }
+  if (Array.isArray(sub.anyOf)) {
+    const branchErrors = [];
+    let anyOk = false;
+    for (const branch of sub.anyOf) {
+      const local = [];
+      _validateNode(value, branch, root, path, local);
+      if (local.length === 0) { anyOk = true; break; }
+      branchErrors.push(local);
+    }
+    if (!anyOk) {
+      errors.push({ path: path || '(root)', code: 'anyOf', message: `no anyOf branch matched (${branchErrors.length} branches failed)` });
+    }
+  }
+  if (Array.isArray(sub.oneOf)) {
+    let okCount = 0;
+    for (const branch of sub.oneOf) {
+      const local = [];
+      _validateNode(value, branch, root, path, local);
+      if (local.length === 0) okCount++;
+    }
+    if (okCount !== 1) {
+      errors.push({ path: path || '(root)', code: 'oneOf', message: `expected exactly one oneOf branch to match, ${okCount} did` });
+    }
+  }
+  if (sub.not !== undefined) {
+    const local = [];
+    _validateNode(value, sub.not, root, path, local);
+    if (local.length === 0) {
+      errors.push({ path: path || '(root)', code: 'not', message: 'value matched `not` schema' });
+    }
+  }
+
+  if (typeof value === 'string') {
+    if (typeof sub.minLength === 'number' && value.length < sub.minLength) {
+      errors.push({ path: path || '(root)', code: 'minLength', message: `length ${value.length} < minLength ${sub.minLength}` });
+    }
+    if (typeof sub.maxLength === 'number' && value.length > sub.maxLength) {
+      errors.push({ path: path || '(root)', code: 'maxLength', message: `length ${value.length} > maxLength ${sub.maxLength}` });
+    }
+    if (sub.pattern) {
+      let re;
+      try { re = new RegExp(sub.pattern); } catch { re = null; }
+      if (re && !re.test(value)) {
+        errors.push({ path: path || '(root)', code: 'pattern', message: `does not match /${sub.pattern}/` });
+      }
+    }
+    if (sub.format) {
+      const fmtMsg = _checkFormat(sub.format, value);
+      if (fmtMsg) errors.push({ path: path || '(root)', code: 'format', message: fmtMsg });
+    }
+  }
+
+  if (typeof value === 'number') {
+    if (typeof sub.minimum === 'number' && value < sub.minimum) {
+      errors.push({ path: path || '(root)', code: 'minimum', message: `${value} < minimum ${sub.minimum}` });
+    }
+    if (typeof sub.maximum === 'number' && value > sub.maximum) {
+      errors.push({ path: path || '(root)', code: 'maximum', message: `${value} > maximum ${sub.maximum}` });
+    }
+  }
+
+  if (Array.isArray(value)) {
+    if (typeof sub.minItems === 'number' && value.length < sub.minItems) {
+      errors.push({ path: path || '(root)', code: 'minItems', message: `items ${value.length} < minItems ${sub.minItems}` });
+    }
+    if (typeof sub.maxItems === 'number' && value.length > sub.maxItems) {
+      errors.push({ path: path || '(root)', code: 'maxItems', message: `items ${value.length} > maxItems ${sub.maxItems}` });
+    }
+    if (sub.uniqueItems === true) {
+      const seen = new Set();
+      for (let i = 0; i < value.length; i++) {
+        const k = JSON.stringify(value[i]);
+        if (seen.has(k)) errors.push({ path: `${path}[${i}]`, code: 'uniqueItems', message: 'duplicate item' });
+        seen.add(k);
+      }
+    }
+    if (sub.items) {
+      for (let i = 0; i < value.length; i++) {
+        _validateNode(value[i], sub.items, root, `${path}[${i}]`, errors);
+      }
+    }
+  }
+
+  if (value && typeof value === 'object' && !Array.isArray(value)) {
+    if (Array.isArray(sub.required)) {
+      for (const key of sub.required) {
+        if (!(key in value) || value[key] === undefined) {
+          errors.push({ path: path || '(root)', code: 'required', message: `missing required key "${key}"` });
+        }
+      }
+    }
+    if (sub.properties) {
+      for (const key of Object.keys(sub.properties)) {
+        if (key in value) _validateNode(value[key], sub.properties[key], root, path ? `${path}.${key}` : key, errors);
+      }
+    }
+    if (sub.patternProperties) {
+      for (const patternKey of Object.keys(sub.patternProperties)) {
+        let re;
+        try { re = new RegExp(patternKey); } catch { re = null; }
+        if (!re) continue;
+        for (const key of Object.keys(value)) {
+          if (re.test(key)) _validateNode(value[key], sub.patternProperties[patternKey], root, path ? `${path}.${key}` : key, errors);
+        }
+      }
+    }
+    if (sub.additionalProperties === false && sub.properties) {
+      const known = new Set(Object.keys(sub.properties));
+      const patternRes = Object.keys(sub.patternProperties || {}).map((p) => {
+        try { return new RegExp(p); } catch { return null; }
+      }).filter(Boolean);
+      for (const key of Object.keys(value)) {
+        if (known.has(key) || key === '$schema') continue;
+        if (patternRes.some((re) => re.test(key))) continue;
+        errors.push({ path: path || '(root)', code: 'additionalProperties', message: `unknown key "${key}"` });
+      }
+    } else if (sub.additionalProperties && typeof sub.additionalProperties === 'object') {
+      const knownProps = sub.properties ? new Set(Object.keys(sub.properties)) : new Set();
+      for (const key of Object.keys(value)) {
+        if (knownProps.has(key)) continue;
+        _validateNode(value[key], sub.additionalProperties, root, path ? `${path}.${key}` : key, errors);
+      }
+    }
+  }
+}
+
+function _resolveRef(ref, root) {
+  if (!ref || !ref.startsWith('#')) return undefined;
+  const frag = ref.slice(1);
+  if (frag === '' || frag === '/') return root;
+  const parts = frag.startsWith('/') ? frag.slice(1).split('/') : frag.split('/');
+  let node = root;
+  for (const raw of parts) {
+    const p = raw.replace(/~1/g, '/').replace(/~0/g, '~');
+    if (node && typeof node === 'object' && p in node) node = node[p];
+    else return undefined;
+  }
+  return node;
+}
+
+function _typeOf(v) {
+  if (v === null) return 'null';
+  if (Array.isArray(v)) return 'array';
+  if (typeof v === 'number' && Number.isInteger(v)) return 'integer';
+  return typeof v;
+}
+
+function _deepEqual(a, b) {
+  if (a === b) return true;
+  if (typeof a !== typeof b) return false;
+  if (a && b && typeof a === 'object') return JSON.stringify(a) === JSON.stringify(b);
+  return false;
+}
+
+function _checkFormat(format, value) {
+  if (format === 'date-time') {
+    const n = Date.parse(value);
+    if (Number.isNaN(n)) return 'not a valid date-time';
+    return null;
+  }
+  if (format === 'date') {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return 'not a valid YYYY-MM-DD date';
+    return null;
+  }
+  if (format === 'uri') {
+    try { new URL(value); return null; } catch { return 'not a valid URI'; }
+  }
+  if (format === 'uri-reference') {
+    // Accepts absolute URIs and relative references (including fragment-only).
+    if (typeof value !== 'string' || value.length === 0) return 'not a valid URI reference';
+    return null;
+  }
+  if (format === 'email') {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) return 'not a valid email';
+    return null;
+  }
+  if (format === 'regex') {
+    try { new RegExp(value); return null; } catch { return 'not a valid regex'; }
+  }
+  return null;
+}
+
+// ---------- marker validation ----------
+
+let _markerSchemaCache = null;
+
+export function loadMarkerSchema(repoRoot) {
+  if (_markerSchemaCache) return _markerSchemaCache;
+  const p = resolve(repoRoot, 'schemas/project-marker.schema.json');
+  if (!existsSync(p)) throw new Error(`Marker schema not found: ${p}`);
+  _markerSchemaCache = readJson(p);
+  return _markerSchemaCache;
+}
+
+// Validate a marker object against schemas/project-marker.schema.json.
+// Returns { valid, errors }. Does NOT throw on malformed markers — the caller
+// decides whether to continue, prompt for --force, or refuse.
+export function validateMarker(marker, { repoRoot } = {}) {
+  const root = repoRoot || resolvePluginRoot();
+  const schema = loadMarkerSchema(root);
+  return validateAgainstSchema(marker, schema);
+}
+
+// ---------- starter directory hashing ----------
+
+// Deterministic hash of a starter's shipped contents. Walks the directory in
+// sorted order, hashes each file's content, then hashes the concatenated
+// `path:filehash\n` lines. Skips the same exclusion set copy-starter uses so
+// the hash in the marker stays stable against dev-only artifacts (.svelte-kit/,
+// node_modules/, etc.).
+//
+// Used by the marker's `starter.hash` field for drift detection across
+// create-site --resume runs.
+export function hashStarterDir(starterDir) {
+  if (!existsSync(starterDir) || !statSync(starterDir).isDirectory()) {
+    throw new Error(`Starter directory not found: ${starterDir}`);
+  }
+  const entries = [];
+  _walkForHash(starterDir, starterDir, entries);
+  entries.sort((a, b) => a.rel.localeCompare(b.rel));
+  const lines = entries.map((e) => `${e.rel}:${e.hash}`).join('\n');
+  return sha256(lines);
+}
+
+function _walkForHash(root, dir, out) {
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const name = entry.name;
+    const abs = join(dir, name);
+    if (entry.isDirectory()) {
+      if (COPY_EXCLUDE_DIRS.has(name)) continue;
+      _walkForHash(root, abs, out);
+    } else if (entry.isFile()) {
+      if (COPY_EXCLUDE_FILES.has(name)) continue;
+      const rel = relPosix(root, abs);
+      out.push({ rel, hash: sha256(readFileSync(abs)) });
+    }
+  }
 }
 
 export { basename };

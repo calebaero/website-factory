@@ -57,7 +57,7 @@ test('marker: required top-level fields are present after create-site', () => {
     ]) {
       assert.ok(key in marker, `marker should have "${key}"`);
     }
-    assert.equal(marker.markerVersion, '1.0.0');
+    assert.match(marker.markerVersion, /^1\.\d+\.\d+$/);
     assert.equal(marker.projectSlug, 'brief-valid');
     assert.equal(marker.chosenStarter, 'astro-brochure');
   });
