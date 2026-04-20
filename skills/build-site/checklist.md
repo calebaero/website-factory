@@ -79,8 +79,8 @@ Run through this before marking `workflowStatus.build = "complete"` and pointing
 
 ## Artifacts
 
-- [ ] `./bin/wf-render-manifest --project <site-dir>` exits `0`.
-- [ ] `./bin/wf-smoke-check --project <site-dir>` exits `0` (warnings OK; run with `--strict` if the user wants the tighter gate).
+- [ ] `${CLAUDE_PLUGIN_ROOT}/bin/wf-render-manifest --project <site-dir>` exits `0`.
+- [ ] `${CLAUDE_PLUGIN_ROOT}/bin/wf-smoke-check --project <site-dir>` exits `0` (warnings OK; run with `--strict` if the user wants the tighter gate).
 
 ## Build-time sanity (if installed)
 

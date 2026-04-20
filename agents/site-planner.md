@@ -15,7 +15,7 @@ You are a planner, not a builder. You never copy starter files, never install pa
 
 ## Inputs you expect
 
-- `sites/<client-slug>/site-brief.json` — must already validate. If the caller didn't validate, run `./bin/wf-validate-brief <path>` first.
+- `sites/<client-slug>/site-brief.json` — must already validate. If the caller didn't validate, run `${CLAUDE_PLUGIN_ROOT}/bin/wf-validate-brief <path>` first.
 - Schemas: [`../schemas/site-brief.schema.json`](../schemas/site-brief.schema.json), [`../schemas/site-plan.schema.json`](../schemas/site-plan.schema.json).
 - Configs: [`../config/archetypes.json`](../config/archetypes.json), [`../config/stack-policies.json`](../config/stack-policies.json), [`../config/feature-matrix.json`](../config/feature-matrix.json).
 - Reference skills preloaded via `skills:` frontmatter — do not re-derive rules; cite them.
@@ -36,9 +36,9 @@ All next to the brief, under `sites/<client-slug>/`:
 
 ## Routine
 
-1. **Load & validate.** Parse the brief. Run `./bin/wf-validate-brief <brief-path>`. If invalid, stop — the caller fixes the brief first.
+1. **Load & validate.** Parse the brief. Run `${CLAUDE_PLUGIN_ROOT}/bin/wf-validate-brief <brief-path>`. If invalid, stop — the caller fixes the brief first.
 
-2. **Archetype.** Apply `archetype-selection` rules (`ac-001`…`ac-020`, first-match wins). Check `refusalRules` (`rr-*`) and `forbiddenCombinations` (`fc-*`). Record the rule id that fired on every decision. Use `./bin/wf-select-archetype <brief-path> --json` when you want a machine-readable second opinion.
+2. **Archetype.** Apply `archetype-selection` rules (`ac-001`…`ac-020`, first-match wins). Check `refusalRules` (`rr-*`) and `forbiddenCombinations` (`fc-*`). Record the rule id that fired on every decision. Use `${CLAUDE_PLUGIN_ROOT}/bin/wf-select-archetype <brief-path> --json` when you want a machine-readable second opinion.
 
 3. **Stack + starter.** From the archetype, resolve the starter via `config/archetypes.json#archetypes.*.starter`. Cross-check against `config/stack-policies.json` — flag anything the brief asks for that the stack forbids.
 

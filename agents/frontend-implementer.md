@@ -65,8 +65,8 @@ Content follows the starter's data conventions — Astro content collections (`s
 
 11. **Re-render artifacts + smoke-check.** After any route / section / component change:
     ```bash
-    ./bin/wf-render-manifest --project <site-dir>
-    ./bin/wf-smoke-check --project <site-dir>
+    ${CLAUDE_PLUGIN_ROOT}/bin/wf-render-manifest --project <site-dir>
+    ${CLAUDE_PLUGIN_ROOT}/bin/wf-smoke-check --project <site-dir>
     ```
     Both must exit `0`. If `node_modules/` is installed, also run `pnpm -C <site-dir> check` and `pnpm -C <site-dir> build`. Do not run `pnpm install` from here.
 

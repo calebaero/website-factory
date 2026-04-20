@@ -29,7 +29,7 @@ import { resolve, relative, join } from 'node:path';
 import {
   parseArgs, die, repoRootFromScript, readJson, writeJson, writeMarker,
   readMarker, readStarterManifest, resolveSiteProfilePath,
-  resolveDesignTokensPath, normalizeHex, kebab, MARKER_VERSION,
+  resolveDesignTokensPath, normalizeHex,
 } from './lib/wf-common.mjs';
 import { writeFileSync } from 'node:fs';
 

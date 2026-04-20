@@ -134,11 +134,19 @@ step('validate-brief: shipped invalid fixture exits 1', () => {
   if (r.status !== 1) throw new Error(`expected exit 1, got ${r.status}`);
 });
 
-step('select-archetype: valid fixture blocks on rr-006 (nextjs preference)', () => {
-  // The shipped valid fixture has technologyStackPreference=nextjs, which triggers rr-006.
-  // We assert this deterministic behavior rather than papering over it.
+step('select-archetype: valid fixture picks a supported starter', () => {
   const r = spawnNode('select-archetype.mjs', [
     resolve(repoRoot, 'tests/fixtures/brief-valid.json'), '--json',
+  ]);
+  if (r.status !== 0) throw new Error(`expected exit 0 (clean), got ${r.status}: ${r.stderr.trim()}`);
+  const out = JSON.parse(r.stdout);
+  if (!out.starter) throw new Error('expected a resolved starter');
+  if (out.blocked) throw new Error(`unexpected block: ${JSON.stringify(out.refusals)}`);
+});
+
+step('select-archetype: unsupported-stack fixture blocks on rr-006', () => {
+  const r = spawnNode('select-archetype.mjs', [
+    resolve(repoRoot, 'tests/fixtures/brief-unsupported-stack.json'), '--json',
   ]);
   if (r.status !== 1) throw new Error(`expected exit 1 (blocked), got ${r.status}`);
   const out = JSON.parse(r.stdout);

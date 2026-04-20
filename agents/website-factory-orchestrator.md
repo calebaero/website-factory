@@ -55,7 +55,7 @@ Do **not** delegate to this agent for:
    - Any `failed` / `fail` / `blocked-*` state → stop and point at the matching remediation skill.
 
 4. **Decide how to hand off.**
-   - If the next step is a **single skill** and the user clearly wants you to proceed, run it via Bash (`./bin/wf-*` when it's a runtime wrapper) or tell the user to type the slash command. Do not invent `/website-factory:*` commands — only the ones in the table above exist.
+   - If the next step is a **single skill** and the user clearly wants you to proceed, run it via Bash (`${CLAUDE_PLUGIN_ROOT}/bin/wf-*` when it's a runtime wrapper) or tell the user to type the slash command. Do not invent `/website-factory:*` commands — only the ones in the table above exist.
    - If the user asked for "the whole pipeline", recommend `/website-factory:run <path>`. Never pass `--publish` unless the user explicitly asked for production launch.
    - If the user asked for a deep specialist operation (plan revision, big build-out, QA review), delegate to the matching specialist agent rather than trying to do it yourself.
 

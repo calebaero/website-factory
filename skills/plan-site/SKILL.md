@@ -3,7 +3,7 @@ name: plan-site
 description: Turn a validated site-brief into the full planning bundle — site-plan.json, site-map.md, content-model.json, design-tokens.json, and implementation-backlog.md — without scaffolding any code. Runs validate-brief, picks the production archetype via select-archetype, then composes the five artifacts using the reference skills under skills/*. Surfaces refusal rules and open questions the user must resolve before build.
 argument-hint: [path]
 disable-model-invocation: true
-allowed-tools: Read, Write, Bash(mkdir:*), Bash(node scripts/validate-brief.mjs:*), Bash(node scripts/select-archetype.mjs:*), Bash(./bin/wf-validate-brief:*), Bash(./bin/wf-select-archetype:*)
+allowed-tools: Read, Write, Bash(mkdir:*), Bash(node ${CLAUDE_PLUGIN_ROOT}/scripts/validate-brief.mjs:*), Bash(node ${CLAUDE_PLUGIN_ROOT}/scripts/select-archetype.mjs:*), Bash(${CLAUDE_PLUGIN_ROOT}/bin/wf-validate-brief:*), Bash(${CLAUDE_PLUGIN_ROOT}/bin/wf-select-archetype:*)
 ---
 
 # plan-site
@@ -50,7 +50,7 @@ Written to `sites/<client-slug>/`:
 Run:
 
 ```bash
-./bin/wf-validate-brief <brief-path>
+${CLAUDE_PLUGIN_ROOT}/bin/wf-validate-brief <brief-path>
 ```
 
 - Exit `0` — proceed.
@@ -64,7 +64,7 @@ Never plan on top of an invalid brief.
 Run:
 
 ```bash
-./bin/wf-select-archetype <brief-path> --json
+${CLAUDE_PLUGIN_ROOT}/bin/wf-select-archetype <brief-path> --json
 ```
 
 Parse the JSON output. Capture `archetype`, `rule`, `starter`, `stack`, and `refusals[]`.
@@ -175,7 +175,7 @@ sites/<client-slug>/
 
 Formatting:
 
-- **`site-plan.json`** — pretty JSON (`JSON.stringify(plan, null, 2) + '\n'`). Must validate against `schemas/site-plan.schema.json` before the skill declares success — re-use the same validator pattern as briefs (pass `--schema schemas/site-plan.schema.json` to `wf-validate-brief`).
+- **`site-plan.json`** — pretty JSON (`JSON.stringify(plan, null, 2) + '\n'`). Must validate against `schemas/site-plan.schema.json` before the skill declares success — re-use the same validator pattern as briefs (pass `--schema ${CLAUDE_PLUGIN_ROOT}/schemas/site-plan.schema.json` to `wf-validate-brief`).
 - **`site-map.md`** — markdown tree of `sitemap` (indented bullet list), each line `- [Title](/path) — <purpose>`. Include a small "archetype + starter + rule id" header.
 - **`content-model.json`** — the `contentModel` field from `site-plan.json`, pretty JSON. Empty array for `brochure`.
 - **`design-tokens.json`** — the `designTokens` field, pretty JSON. Include a `"$note"` top-level string: `"Derived from site-brief; consumed by scaffold-site."`.

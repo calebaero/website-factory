@@ -1,0 +1,157 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://website-factory.dev/schemas/starter-manifest.schema.json",
+  "title": "Starter manifest",
+  "description": "Metadata contract for a website-factory starter kit (starters/<id>/starter.json). Consumed by copy-starter, render-manifest, scaffold-site, build-site, and add-cms.",
+  "type": "object",
+  "required": [
+    "id",
+    "displayName",
+    "archetype",
+    "version",
+    "summary",
+    "stack",
+    "commands",
+    "envVars",
+    "customizationContract",
+    "features",
+    "hosting"
+  ],
+  "properties": {
+    "$schema": { "type": "string" },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "description": "Starter kit folder name (kebab-case). Must match the directory under starters/."
+    },
+    "displayName": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "archetype": {
+      "type": "string",
+      "enum": ["brochure", "editable_brochure", "app_lite"]
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+(?:-[0-9A-Za-z.-]+)?$",
+      "description": "Semver (major.minor.patch, optional pre-release)."
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 10,
+      "maxLength": 600
+    },
+    "stack": {
+      "type": "object",
+      "required": ["framework", "language", "packageManager", "nodeVersion"],
+      "properties": {
+        "framework": { "type": "string", "enum": ["astro", "sveltekit"] },
+        "frameworkMajor": { "type": "integer", "minimum": 1 },
+        "language": { "type": "string", "enum": ["typescript", "javascript"] },
+        "styling": { "type": "string" },
+        "stylingMajor": { "type": "integer", "minimum": 1 },
+        "packageManager": { "type": "string", "enum": ["pnpm", "npm", "yarn"] },
+        "nodeVersion": { "type": "string", "pattern": "^\\d+\\.(?:x|\\d+)" },
+        "cms": { "type": "string" },
+        "cmsMajor": { "type": "integer", "minimum": 1 },
+        "data": { "type": "string" },
+        "dataMajor": { "type": "integer", "minimum": 1 },
+        "payments": { "type": "string" },
+        "paymentsMajor": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "commands": {
+      "type": "object",
+      "required": ["install", "dev", "build", "preview", "check"],
+      "additionalProperties": { "type": "string" },
+      "properties": {
+        "install": { "type": "string" },
+        "dev": { "type": "string" },
+        "build": { "type": "string" },
+        "preview": { "type": "string" },
+        "check": { "type": "string" }
+      }
+    },
+    "envVars": {
+      "type": "object",
+      "required": ["required", "public", "optional"],
+      "properties": {
+        "required": { "type": "array", "items": { "$ref": "#/definitions/envVar" } },
+        "public": { "type": "array", "items": { "$ref": "#/definitions/envVar" } },
+        "optional": { "type": "array", "items": { "$ref": "#/definitions/envVar" } }
+      }
+    },
+    "customizationContract": {
+      "type": "object",
+      "required": ["designTokens", "replaceTokens"],
+      "properties": {
+        "designTokens": { "type": "string" },
+        "replaceTokens": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^\\[REPLACE_WITH_[A-Z0-9_]+\\]$"
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "features": {
+      "type": "object",
+      "required": ["supported", "disallowed"],
+      "properties": {
+        "supported": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+        "disallowed": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+        "featureFlagMap": {
+          "type": "object",
+          "additionalProperties": { "type": "string", "pattern": "^PUBLIC_[A-Z0-9_]+$" }
+        }
+      }
+    },
+    "hosting": {
+      "type": "object",
+      "required": ["default", "alsoSupported"],
+      "properties": {
+        "default": { "type": "string", "enum": ["vercel", "netlify", "cloudflare-pages", "node"] },
+        "alsoSupported": {
+          "type": "array",
+          "items": { "type": "string", "enum": ["vercel", "netlify", "cloudflare-pages", "node"] },
+          "uniqueItems": true
+        },
+        "staticOnly": { "type": "boolean" },
+        "notes": { "type": "string" }
+      }
+    },
+    "offlineMode": {
+      "type": "object",
+      "required": ["description", "fallbackProfile", "indicator"],
+      "properties": {
+        "description": { "type": "string" },
+        "fallbackProfile": { "type": "string" },
+        "seedContent": { "type": "string" },
+        "indicator": { "type": "string" }
+      }
+    },
+    "briefFields": {
+      "type": "object",
+      "properties": {
+        "describes": { "type": "string" },
+        "siteBrief": { "type": "array", "items": { "type": "string" } },
+        "sitePlan": { "type": "array", "items": { "type": "string" } }
+      }
+    }
+  },
+  "definitions": {
+    "envVar": {
+      "type": "object",
+      "required": ["name", "purpose"],
+      "properties": {
+        "name": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]*$" },
+        "purpose": { "type": "string", "minLength": 1 }
+      },
+      "additionalProperties": false
+    }
+  }
+}

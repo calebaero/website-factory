@@ -3,7 +3,7 @@ name: build-site
 description: Take a scaffolded project and implement the site end-to-end — routes, sections, content structure, nav/footer, design tokens, forms, gallery, FAQ, local SEO, motion, interactive elements — by reading the marker, site-manifest, content-seed, design-tokens, and (if present) site-plan. Resolves every remaining `[REPLACE_WITH_*]` token. When the brief's contentSource allows AI-drafted copy, upgrades placeholder content into coherent first-pass production content. Does not wire CMS, run QA, or deploy.
 argument-hint: [site-dir]
 disable-model-invocation: true
-allowed-tools: Read, Write, Edit, Glob, Grep, Bash(mkdir:*), Bash(ls:*), Bash(cat:*), Bash(pnpm check:*), Bash(pnpm build:*), Bash(pnpm -C:*), Bash(node scripts/render-manifest.mjs:*), Bash(node scripts/smoke-check.mjs:*), Bash(./bin/wf-render-manifest:*), Bash(./bin/wf-smoke-check:*)
+allowed-tools: Read, Write, Edit, Glob, Grep, Bash(mkdir:*), Bash(ls:*), Bash(cat:*), Bash(pnpm check:*), Bash(pnpm build:*), Bash(pnpm -C:*), Bash(node ${CLAUDE_PLUGIN_ROOT}/scripts/render-manifest.mjs:*), Bash(node ${CLAUDE_PLUGIN_ROOT}/scripts/smoke-check.mjs:*), Bash(${CLAUDE_PLUGIN_ROOT}/bin/wf-render-manifest:*), Bash(${CLAUDE_PLUGIN_ROOT}/bin/wf-smoke-check:*)
 ---
 
 # build-site
@@ -189,7 +189,7 @@ Every legal page ends with a visible "This document is auto-generated from a tem
 ### 9 — Re-render artifacts
 
 ```bash
-./bin/wf-render-manifest --project <site-dir>
+${CLAUDE_PLUGIN_ROOT}/bin/wf-render-manifest --project <site-dir>
 ```
 
 This re-emits `site-manifest.json`, `content-seed.json`, `design-tokens.json`, and `build-status.md` from the now-edited site profile + tokens. Exit `0` expected; anything else → stop and report.
@@ -197,7 +197,7 @@ This re-emits `site-manifest.json`, `content-seed.json`, `design-tokens.json`, a
 ### 10 — Smoke check (optional)
 
 ```bash
-./bin/wf-smoke-check --project <site-dir>
+${CLAUDE_PLUGIN_ROOT}/bin/wf-smoke-check --project <site-dir>
 ```
 
 Exit `0` → proceed. Exit `1` → report the failing checks (likely an unparseable JSON or leftover `[REPLACE_WITH_*]`) and fix inline before step 11. Do not proceed with a red smoke.

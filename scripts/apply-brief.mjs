@@ -18,12 +18,12 @@
 //   2 — load error
 
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
-import { resolve, relative, dirname } from 'node:path';
+import { resolve, relative } from 'node:path';
 import {
   parseArgs, die, repoRootFromScript, readJson, writeJson, readMarker,
   writeMarker, readStarterManifest, resolveSiteProfilePath,
   resolveDesignTokensPath, replaceCssVar, normalizeHex, buildPrimaryNav,
-  buildFooterColumns, truncate, kebab, hashFile, sha256, MARKER_VERSION,
+  buildFooterColumns, truncate, kebab, sha256,
 } from './lib/wf-common.mjs';
 
 const repoRoot = repoRootFromScript(import.meta.url);

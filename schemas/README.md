@@ -10,10 +10,10 @@ All schemas are JSON Schema **draft-07** (`$schema: http://json-schema.org/draft
 | --- | --- | --- | --- |
 | [`site-brief.schema.json`](site-brief.schema.json) | `brief.json` — client intake | Intake | `1.0.0` |
 | [`site-plan.schema.json`](site-plan.schema.json)   | `plan.json` — site plan       | Planning | `1.0.0` |
+| [`starter-manifest.schema.json`](starter-manifest.schema.json) | `starter.json` — starter kit metadata | Scaffold | `1.0.0` |
 
 ## Planned schemas
 
-- `starter-manifest.schema.json` — per-starter-kit metadata (phase 3).
 - `content-model.schema.json` — CMS-ready content model (phase 5, may be derived from `site-plan.contentModel`).
 - `qa-report.schema.json` — accessibility, performance, link, visual QA results (phase 6).
 

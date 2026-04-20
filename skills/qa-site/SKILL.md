@@ -3,7 +3,7 @@ name: qa-site
 description: Run the QA gate on a built site. Executes available code checks (smoke-check, type-check, build), then performs a Claude-based review of accessibility, content hierarchy, SEO, and conversion paths against qa-standards and security-baseline. Writes qa-report.md (findings with severity + rule ids) and fix-list.md (actionable work to unblock deploy). Refuses to sign off on any critical finding.
 argument-hint: [site-dir]
 disable-model-invocation: true
-allowed-tools: Read, Write, Edit, Glob, Grep, Bash(mkdir:*), Bash(ls:*), Bash(cat:*), Bash(pnpm -C:*), Bash(node scripts/render-manifest.mjs:*), Bash(node scripts/smoke-check.mjs:*), Bash(./bin/wf-render-manifest:*), Bash(./bin/wf-smoke-check:*)
+allowed-tools: Read, Write, Edit, Glob, Grep, Bash(mkdir:*), Bash(ls:*), Bash(cat:*), Bash(pnpm -C:*), Bash(node ${CLAUDE_PLUGIN_ROOT}/scripts/render-manifest.mjs:*), Bash(node ${CLAUDE_PLUGIN_ROOT}/scripts/smoke-check.mjs:*), Bash(${CLAUDE_PLUGIN_ROOT}/bin/wf-render-manifest:*), Bash(${CLAUDE_PLUGIN_ROOT}/bin/wf-smoke-check:*)
 ---
 
 # qa-site
@@ -57,7 +57,7 @@ Written into `<site-dir>`:
 
 Record every outcome with status `pass` / `warn` / `fail` and the relevant rule id.
 
-1. **`./bin/wf-smoke-check --project <site-dir>`** — expect exit `0`. Any `fail` here becomes a finding at `critical` (marker.present) or `high` (render artifacts) severity with rule `qa-smoke-<id>`.
+1. **`${CLAUDE_PLUGIN_ROOT}/bin/wf-smoke-check --project <site-dir>`** — expect exit `0`. Any `fail` here becomes a finding at `critical` (marker.present) or `high` (render artifacts) severity with rule `qa-smoke-<id>`.
 2. **Token sweep.** `Grep` the project tree (excluding `node_modules/`, `.git/`, `.env*`, `sanity/seed/`) for `REPLACE_WITH_`, `TODO:`, `TBD`, `lorem ipsum`, `lorum ipsum`. Each match:
    - `[REPLACE_WITH_*]` in a rendered content file → `high`, rule `qa-content-placeholder-check`.
    - Literal `TODO:` or `TBD` in shipped content → `high`, same rule.
@@ -237,7 +237,7 @@ Every bullet has a checkbox (`- [ ]`). `fix-list.md` is the canonical to-do list
 ### 13 — Re-render artifacts and report
 
 ```bash
-./bin/wf-render-manifest --project <site-dir>
+${CLAUDE_PLUGIN_ROOT}/bin/wf-render-manifest --project <site-dir>
 ```
 
 Print to the user:

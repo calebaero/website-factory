@@ -54,8 +54,8 @@ Run before `workflowStatus.publish` is written. Missing gates stay `blocked-*` o
 
 ## Post-promote (only after operator runs the command)
 
-- [ ] Smoke check: `./bin/wf-smoke-check --project <site-dir>` exits `0`.
-- [ ] Manifest re-rendered: `./bin/wf-render-manifest --project <site-dir>` exits `0`.
+- [ ] Smoke check: `${CLAUDE_PLUGIN_ROOT}/bin/wf-smoke-check --project <site-dir>` exits `0`.
+- [ ] Manifest re-rendered: `${CLAUDE_PLUGIN_ROOT}/bin/wf-render-manifest --project <site-dir>` exits `0`.
 - [ ] `curl -I https://<productionUrl>` returns `200` and required headers (when URL is known + reachable).
 - [ ] `notes/publish-summary.md` written with: production URL, cut-over timestamp, approver, curl transcript, rollback pointer.
 

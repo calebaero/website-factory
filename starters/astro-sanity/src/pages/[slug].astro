@@ -48,8 +48,12 @@ export async function getStaticPaths() {
 const { slug } = Astro.params as { slug: string };
 const page = await fetchFromSanity<Page | null>(pageBySlugQuery, { slug });
 
+// SSG guarantee: getStaticPaths() above only yields slugs that exist in
+// Sanity, so pageBySlugQuery should always return a record here. A null
+// means getStaticPaths and pageBySlugQuery fell out of sync — fail the
+// build loudly rather than emit a half-rendered page.
 if (!page) {
-  return Astro.redirect('/404', 302);
+  throw new Error(`[slug].astro: no Sanity page found for slug "${slug}" — getStaticPaths/pageBySlugQuery are out of sync.`);
 }
 
 const trail = [

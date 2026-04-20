@@ -3,7 +3,7 @@ name: validate-brief
 description: Validate a site-brief against schemas/site-brief.schema.json and report every field that is missing, malformed, or outside its enum. Optionally apply safe auto-fixes (whitespace trimming, slug kebab-casing, hex-color normalization, default briefVersion / createdAt). Does not change the brief beyond those explicit fixes.
 argument-hint: [path]
 disable-model-invocation: true
-allowed-tools: Read, Bash(node scripts/validate-brief.mjs:*), Bash(./bin/wf-validate-brief:*)
+allowed-tools: Read, Bash(node ${CLAUDE_PLUGIN_ROOT}/scripts/validate-brief.mjs:*), Bash(${CLAUDE_PLUGIN_ROOT}/bin/wf-validate-brief:*)
 ---
 
 # validate-brief
@@ -43,19 +43,19 @@ Contract check for a site-brief. Answers a single question: is this brief planne
 Default (report only, do not touch the file):
 
 ```bash
-./bin/wf-validate-brief <path>
+${CLAUDE_PLUGIN_ROOT}/bin/wf-validate-brief <path>
 ```
 
 With safe auto-fixes (only if the user asked for them):
 
 ```bash
-./bin/wf-validate-brief <path> --fix
+${CLAUDE_PLUGIN_ROOT}/bin/wf-validate-brief <path> --fix
 ```
 
 Structured output for downstream tooling:
 
 ```bash
-./bin/wf-validate-brief <path> --json
+${CLAUDE_PLUGIN_ROOT}/bin/wf-validate-brief <path> --json
 ```
 
 Exit-code contract:
