@@ -203,7 +203,17 @@ if (skipTests) {
   if (!asJson) process.stdout.write(`[-- ] node --test tests/ — skipped (--skip-tests)\n`);
 } else {
   step('node --test tests/', () => {
-    const r = spawnSync(process.execPath, ['--test', 'tests/'], {
+    // Enumerate test files explicitly. Node 20's `--test` flag recursively
+    // discovers tests under a directory path, but Node 22 changed this to
+    // treat a directory arg as a module path — `node --test tests/` on 22
+    // fails with MODULE_NOT_FOUND. Passing each test file keeps the harness
+    // working across both versions without depending on shell globbing.
+    const testsDir = resolve(repoRoot, 'tests');
+    const testFiles = readdirSync(testsDir)
+      .filter((f) => /\.test\.(m?js|cjs)$/.test(f))
+      .map((f) => join('tests', f));
+    if (!testFiles.length) throw new Error(`no *.test.mjs files under ${testsDir}`);
+    const r = spawnSync(process.execPath, ['--test', ...testFiles], {
       cwd: repoRoot, stdio: ['ignore', 'pipe', 'pipe'], encoding: 'utf8',
     });
     if (r.status !== 0) {
