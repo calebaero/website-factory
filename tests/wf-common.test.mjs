@@ -260,3 +260,88 @@ test('resolveSiteProfilePath: falls back to siteFallback (astro-sanity)', () => 
   assert.equal(paths.key, 'siteFallback');
   assert.equal(paths.relPath, 'src/content/site.fallback.json');
 });
+
+// ---------- validateAgainstSchema ----------
+
+test('validateAgainstSchema: simple type + required', () => {
+  const schema = { type: 'object', required: ['name'], properties: { name: { type: 'string' } } };
+  assert.equal(mod.validateAgainstSchema({ name: 'hi' }, schema).valid, true);
+  const fail = mod.validateAgainstSchema({}, schema);
+  assert.equal(fail.valid, false);
+  assert.equal(fail.errors[0].code, 'required');
+});
+
+test('validateAgainstSchema: pattern and enum', () => {
+  const schema = {
+    type: 'object',
+    properties: {
+      slug: { type: 'string', pattern: '^[a-z]+$' },
+      color: { enum: ['red', 'blue'] },
+    },
+  };
+  assert.equal(mod.validateAgainstSchema({ slug: 'hello', color: 'red' }, schema).valid, true);
+  assert.equal(mod.validateAgainstSchema({ slug: 'NOPE' }, schema).valid, false);
+  assert.equal(mod.validateAgainstSchema({ color: 'green' }, schema).valid, false);
+});
+
+test('validateAgainstSchema: anyOf + oneOf + const', () => {
+  // anyOf: at least one matches
+  const any = { anyOf: [{ type: 'string' }, { type: 'integer' }] };
+  assert.equal(mod.validateAgainstSchema('x', any).valid, true);
+  assert.equal(mod.validateAgainstSchema(42, any).valid, true);
+  assert.equal(mod.validateAgainstSchema(true, any).valid, false);
+
+  // oneOf: exactly one
+  const one = { oneOf: [{ type: 'string' }, { type: 'string', pattern: '^a' }] };
+  assert.equal(mod.validateAgainstSchema('bee', one).valid, true); // only first matches
+  assert.equal(mod.validateAgainstSchema('alpha', one).valid, false); // both match — oneOf fails
+
+  // const
+  assert.equal(mod.validateAgainstSchema(7, { const: 7 }).valid, true);
+  assert.equal(mod.validateAgainstSchema(8, { const: 7 }).valid, false);
+});
+
+test('validateAgainstSchema: $ref resolves within the schema', () => {
+  const schema = {
+    definitions: { positiveInt: { type: 'integer', minimum: 1 } },
+    type: 'object',
+    properties: { n: { $ref: '#/definitions/positiveInt' } },
+  };
+  assert.equal(mod.validateAgainstSchema({ n: 5 }, schema).valid, true);
+  assert.equal(mod.validateAgainstSchema({ n: 0 }, schema).valid, false);
+});
+
+test('validateAgainstSchema: additionalProperties false rejects unknown keys', () => {
+  const schema = {
+    type: 'object',
+    additionalProperties: false,
+    properties: { name: { type: 'string' } },
+  };
+  assert.equal(mod.validateAgainstSchema({ name: 'a' }, schema).valid, true);
+  const fail = mod.validateAgainstSchema({ name: 'a', bogus: 1 }, schema);
+  assert.equal(fail.valid, false);
+  assert.equal(fail.errors[0].code, 'additionalProperties');
+});
+
+test('validateAgainstSchema: boolean schemas — true always passes, false always fails', () => {
+  assert.equal(mod.validateAgainstSchema(1, true).valid, true);
+  assert.equal(mod.validateAgainstSchema({}, true).valid, true);
+  assert.equal(mod.validateAgainstSchema(1, false).valid, false);
+});
+
+// ---------- hashStarterDir ----------
+
+test('hashStarterDir: produces a sha256 hex for a shipped starter', () => {
+  const hash = mod.hashStarterDir(resolve(repoRoot, 'starters/astro-brochure'));
+  assert.match(hash, /^[0-9a-f]{64}$/);
+});
+
+test('hashStarterDir: different starters hash differently', () => {
+  const a = mod.hashStarterDir(resolve(repoRoot, 'starters/astro-brochure'));
+  const b = mod.hashStarterDir(resolve(repoRoot, 'starters/astro-sanity'));
+  assert.notEqual(a, b, 'different starters must not collide');
+});
+
+test('hashStarterDir: throws on missing directory', () => {
+  assert.throws(() => mod.hashStarterDir(resolve(repoRoot, 'starters/does-not-exist')));
+});

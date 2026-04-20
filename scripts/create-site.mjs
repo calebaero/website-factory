@@ -31,6 +31,7 @@ import {
   parseArgs, die, repoRootFromScript, readJson, writeMarker, readMarker,
   readStarterManifest, resolveWorkspaceRoot, ensureDir, kebab,
   defaultWorkflowStatus, sha256, MARKER_VERSION,
+  validateMarker, hashStarterDir,
 } from './lib/wf-common.mjs';
 
 const repoRoot = repoRootFromScript(import.meta.url);
@@ -146,8 +147,48 @@ if (marker && !resume && !force) {
   });
 }
 
+// On resume, refuse to proceed against a malformed marker — the user must
+// repair it by hand or pass --force to re-scaffold (overwriting it). Without
+// this, /run --resume could silently corrupt a project by reading half-valid
+// state into downstream stages.
+if (marker && resume && !force) {
+  const check = validateMarker(marker, { repoRoot });
+  if (!check.valid) {
+    const detail = check.errors.slice(0, 5).map((e) => `  - ${e.path}: ${e.code} — ${e.message}`).join('\n');
+    finish({
+      success: false,
+      stopped: 'create-site',
+      message:
+        `Existing marker at ${projectDir}/.website-factory-project.json failed schema validation. ` +
+        `Repair by hand or re-run with --force to overwrite.\n${detail}`,
+      code: 1,
+    });
+  }
+}
+
 const nowIso = new Date().toISOString();
 const briefHash = sha256(readFileSync(briefPath));
+const currentStarterHash = hashStarterDir(starterInfo.starterDir);
+const starterBlock = {
+  id: selection.starter,
+  version: starterInfo.manifest.version,
+  hash: currentStarterHash,
+  copiedAt: nowIso,
+};
+
+// Starter drift detection: on resume, if the starter that originally produced
+// this project has changed on disk (different file contents), the user needs
+// to know. Without --force, we warn but continue (the project keeps its
+// original files); --force overlays from the new starter.
+let starterDrifted = false;
+if (marker && resume && marker.starter && marker.starter.hash && marker.starter.hash !== currentStarterHash) {
+  starterDrifted = true;
+  if (!force) {
+    const msg = `Starter drift detected for "${selection.starter}": shipped hash changed since this project was scaffolded. ` +
+      `Re-run with --force to overlay the current starter, or keep the existing project files as-is.`;
+    process.stderr.write(`create-site: WARNING — ${msg}\n`);
+  }
+}
 
 if (!marker) {
   marker = {
@@ -157,6 +198,7 @@ if (!marker) {
     productionArchetype: selection.archetype,
     chosenStarter: selection.starter,
     stack: starterInfo.manifest.stack || {},
+    starter: starterBlock,
     briefPath,
     briefHash,
     createdAt: nowIso,
@@ -172,16 +214,30 @@ if (!marker) {
   writeMarker(projectDir, marker);
   pipeline.push({ stage: 'create-site', status: 'complete', projectDir: relative(process.cwd(), projectDir) || projectDir });
 } else {
+  const resumeHistory = [
+    ...(marker.history || []),
+    { at: nowIso, event: 'create-site:resume', by: 'create-site.mjs' },
+  ];
+  if (starterDrifted) {
+    resumeHistory.push({
+      at: nowIso,
+      event: force ? 'starter-drift:overlay' : 'starter-drift:warn',
+      by: 'create-site.mjs',
+      from: (marker.starter && marker.starter.hash) || null,
+      to: currentStarterHash,
+    });
+  }
   marker = writeMarker(projectDir, {
     ...marker,
+    markerVersion: MARKER_VERSION,
     briefPath,
     briefHash,
     chosenStarter: selection.starter,
     productionArchetype: selection.archetype,
-    history: [
-      ...(marker.history || []),
-      { at: nowIso, event: 'create-site:resume', by: 'create-site.mjs' },
-    ],
+    // Rewrite the starter block only when we actually re-scaffold (--force)
+    // or when the marker has no starter block yet (backfill for 1.0.0 markers).
+    starter: (force || !marker.starter) ? starterBlock : marker.starter,
+    history: resumeHistory,
   });
   pipeline.push({ stage: 'create-site', status: 'resumed', projectDir: relative(process.cwd(), projectDir) || projectDir });
 }
