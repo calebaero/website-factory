@@ -1,0 +1,17 @@
+{
+  "briefVersion": "1.0.0",
+  "businessName": "Acme Widgets",
+  "businessDescription": "A small manufacturer of industrial widgets serving regional machine shops.",
+  "targetAudience": "Machine shop purchasing managers and operations leads across the Midwest.",
+  "websiteGoal": "Generate wholesale quote requests from qualified machine shops.",
+  "pagesRequired": [
+    { "slug": "home",    "title": "Home",    "priority": "must-have" },
+    { "slug": "catalog", "title": "Catalog", "priority": "must-have" },
+    { "slug": "contact", "title": "Contact", "priority": "must-have" }
+  ],
+  "designStyle": "corporate",
+  "toneOfVoice": "professional",
+  "technologyStackPreference": "nextjs",
+  "hostingPlatform": "vercel",
+  "publishMode": "preview"
+}

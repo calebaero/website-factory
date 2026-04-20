@@ -1,0 +1,67 @@
+---
+import type { SanityImageAsset } from '../lib/images';
+import { imageAlt, imageSrcSet, imageUrl } from '../lib/images';
+
+interface Props {
+  image: SanityImageAsset | null | undefined;
+  /** Rendered width used for the default `src` URL. Also the HTML width attribute. */
+  width: number;
+  /** Rendered height used for the default `src` URL. Also the HTML height attribute. */
+  height?: number;
+  /** Widths for the `srcset`. */
+  widths?: number[];
+  /** Responsive `sizes` attribute. Defaults to "100vw". */
+  sizes?: string;
+  /** When true, uses eager loading + high fetch priority. Use for LCP images. */
+  priority?: boolean;
+  /** Classes for the <img>. */
+  class?: string;
+  /** Override alt text (otherwise uses the image's own `alt` field). */
+  alt?: string;
+  /** Rendering fallback used when Sanity is unavailable or the asset is missing. */
+  fallbackSrc?: string | null;
+  /** Fallback decorative ratio (width/height) used when no asset and no src. */
+  aspectRatio?: string;
+}
+
+const {
+  image,
+  width,
+  height,
+  widths = [480, 768, 1024, 1440, 1920],
+  sizes = '100vw',
+  priority = false,
+  class: className = '',
+  alt,
+  fallbackSrc = null,
+  aspectRatio,
+} = Astro.props;
+
+const src = imageUrl(image as never, { width, height });
+const srcset = imageSrcSet(image as never, widths);
+const resolvedAlt = alt ?? imageAlt(image, '');
+const finalSrc = src ?? fallbackSrc ?? null;
+---
+
+{
+  finalSrc ? (
+    <img
+      src={finalSrc}
+      srcset={srcset || undefined}
+      sizes={srcset ? sizes : undefined}
+      alt={resolvedAlt}
+      width={width}
+      height={height}
+      loading={priority ? 'eager' : 'lazy'}
+      decoding="async"
+      fetchpriority={priority ? 'high' : 'auto'}
+      class={className}
+    />
+  ) : (
+    <div
+      aria-hidden="true"
+      class={`bg-[color:var(--color-surface)] border border-[color:var(--color-border)] ${className}`}
+      style={aspectRatio ? `aspect-ratio: ${aspectRatio};` : undefined}
+    />
+  )
+}

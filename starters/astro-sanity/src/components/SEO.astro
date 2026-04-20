@@ -1,0 +1,29 @@
+---
+import type { PageSeo } from '../lib/seo';
+
+interface Props {
+  seo: PageSeo;
+}
+
+const { seo } = Astro.props;
+---
+
+<title>{seo.title}</title>
+<meta name="description" content={seo.description} />
+<meta name="robots" content={seo.robots ?? 'index, follow'} />
+<link rel="canonical" href={seo.canonical.toString()} />
+
+<meta property="og:title" content={seo.title} />
+<meta property="og:description" content={seo.description} />
+<meta property="og:type" content={seo.ogType ?? 'website'} />
+<meta property="og:url" content={seo.canonical.toString()} />
+<meta property="og:image" content={seo.ogImage.toString()} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:locale" content={seo.locale ?? 'en_US'} />
+
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={seo.title} />
+<meta name="twitter:description" content={seo.description} />
+<meta name="twitter:image" content={seo.ogImage.toString()} />
+{seo.twitterHandle && <meta name="twitter:site" content={seo.twitterHandle} />}

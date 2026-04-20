@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" role="img" aria-label="Site social share image">
+  <defs>
+    <linearGradient id="og" x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1f2937"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#og)"/>
+  <rect x="80" y="80" width="80" height="80" rx="16" fill="#f59e0b"/>
+  <text x="80" y="320" font-family="system-ui,-apple-system,sans-serif" font-size="72" font-weight="700" fill="#f8fafc">[REPLACE_WITH_BUSINESS_NAME]</text>
+  <text x="80" y="400" font-family="system-ui,-apple-system,sans-serif" font-size="32" fill="#cbd5e1">[REPLACE_WITH_TAGLINE]</text>
+  <text x="80" y="560" font-family="system-ui,-apple-system,sans-serif" font-size="22" fill="#94a3b8">Replace with a real 1200×630 PNG before launch.</text>
+</svg>

@@ -1,0 +1,24 @@
+{
+  "$description": "website-factory hooks. Intentionally minimal and conservative. Only one PostToolUse hook: normalize plugin-owned JSON artifacts (schemas/, config/, examples/briefs/, sites/, templates/) after an Edit/Write/MultiEdit. The helper script no-ops on any file outside the plugin repo, any non-JSON file, and any already-well-formatted JSON — so enabling this plugin never interferes with unrelated projects in the same session.",
+  "$policy": [
+    "No PreToolUse gates are shipped. Gate logic lives in the phase-driving skills (validate-brief, qa-site, publish-site, run) where it belongs and can be shown to the operator.",
+    "No UserPromptSubmit / SessionStart hooks are shipped. Those would touch every session the plugin is enabled in, even for unrelated projects.",
+    "No workspace-root sandbox hook is shipped. The runtime scripts already resolve the workspace root deterministically (see scripts/lib/wf-common.mjs#resolveWorkspaceRoot). A PreToolUse blocking hook here would be invasive and easy to misconfigure.",
+    "Every hook script is Node built-ins only and uses ${CLAUDE_PLUGIN_ROOT} for every path it reads or writes.",
+    "Every hook script must exit 0 on its own errors. A hook that blocks unrelated Edits because of its own bug would be worse than no hook at all."
+  ],
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/hooks/normalize-json.mjs\"",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,55 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import ServiceCard from '../../components/ServiceCard.astro';
+import { fetchFromSanity } from '../../lib/sanity';
+import { servicesQuery } from '../../lib/queries';
+import { breadcrumbJsonLd } from '../../lib/structured-data';
+
+interface ServiceSummary {
+  _id: string;
+  title: string;
+  slug: string;
+  summary: string;
+  icon?: string;
+}
+
+const services = (await fetchFromSanity<ServiceSummary[] | null>(servicesQuery)) ?? [];
+
+const trail = [
+  { name: 'Home', href: '/' },
+  { name: 'Services', href: '/services' },
+];
+---
+
+<BaseLayout
+  title="Services"
+  description="An overview of how we work with clients — explore each service to see scope, outcomes, and how to get started."
+  jsonLd={[breadcrumbJsonLd({ siteUrl: Astro.site ?? new URL('https://example.com'), trail })]}
+>
+  <Breadcrumb trail={trail} />
+
+  <PageHeader
+    eyebrow="What we do"
+    title="Services"
+    lead="Pick the entry point that matches where your project is right now."
+  />
+
+  {
+    services.length > 0 ? (
+      <ul role="list" class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        {services.map((entry) => (
+          <li>
+            <ServiceCard title={entry.title} summary={entry.summary} href={`/services/${entry.slug}`} />
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <p class="text-lg text-[color:var(--color-muted)]">
+        Services will appear here once the CMS is populated. In Sanity Studio, create a <strong>Service</strong> document
+        for each offering.
+      </p>
+    )
+  }
+</BaseLayout>

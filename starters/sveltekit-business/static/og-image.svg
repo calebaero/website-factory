@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+  <rect width="1200" height="630" fill="#1f2937"/>
+  <g transform="translate(80, 200)">
+    <text x="0" y="80" font-family="Inter, sans-serif" font-size="96" font-weight="700" fill="#ffffff">
+      [REPLACE_WITH_BUSINESS_NAME]
+    </text>
+    <text x="0" y="180" font-family="Inter, sans-serif" font-size="40" fill="#f59e0b">
+      [REPLACE_WITH_TAGLINE]
+    </text>
+  </g>
+</svg>

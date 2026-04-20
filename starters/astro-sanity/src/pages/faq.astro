@@ -1,0 +1,61 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
+import PageHeader from '../components/PageHeader.astro';
+import FAQ from '../components/FAQ.astro';
+import { fetchFromSanity } from '../lib/sanity';
+import { faqItemsQuery } from '../lib/queries';
+import { portableTextToPlain } from '../lib/portable-text';
+import { breadcrumbJsonLd, faqJsonLd } from '../lib/structured-data';
+
+interface FaqItem {
+  _id: string;
+  question: string;
+  answer: unknown;
+  tag?: string;
+  order?: number;
+}
+
+const items = (await fetchFromSanity<FaqItem[] | null>(faqItemsQuery)) ?? [];
+
+const trail = [
+  { name: 'Home', href: '/' },
+  { name: 'FAQ', href: '/faq' },
+];
+
+const structured = items.length > 0
+  ? faqJsonLd({
+      items: items.map((item) => ({
+        question: item.question,
+        answer: portableTextToPlain(item.answer, 500),
+      })),
+    })
+  : null;
+---
+
+<BaseLayout
+  title="Frequently Asked Questions"
+  description="Answers to the questions we hear most often — scope, pricing, timelines, and what to expect when you reach out."
+  jsonLd={[
+    breadcrumbJsonLd({ siteUrl: Astro.site ?? new URL('https://example.com'), trail }),
+    structured,
+  ]}
+>
+  <Breadcrumb trail={trail} />
+
+  <PageHeader
+    eyebrow="Help"
+    title="Frequently Asked Questions"
+    lead="Answers to the questions we hear most often. Didn't find yours? Send us a note."
+  />
+
+  {
+    items.length > 0 ? (
+      <FAQ items={items} />
+    ) : (
+      <p class="text-lg text-[color:var(--color-muted)]">
+        Add FAQ items in Sanity Studio (document type: <strong>FAQ item</strong>) to populate this page.
+      </p>
+    )
+  }
+</BaseLayout>

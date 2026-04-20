@@ -1,0 +1,18 @@
+{
+  "briefVersion": "not-semver",
+  "businessName": "",
+  "businessDescription": "too short",
+  "targetAudience": "everyone",
+  "websiteGoal": "",
+  "pagesRequired": [],
+  "designStyle": "fancy",
+  "toneOfVoice": "whatever",
+  "technologyStackPreference": "nextjs",
+  "hostingPlatform": "vercel",
+  "publishMode": "yeet",
+  "clientSlug": "Bad Slug With Spaces",
+  "brandColors": {
+    "primary": "not-a-hex"
+  },
+  "unknownExtensionField": "should fail because additionalProperties=false on root"
+}

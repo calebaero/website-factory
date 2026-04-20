@@ -1,0 +1,31 @@
+{
+  "name": "astro-sanity-studio",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Sanity v5 studio for the astro-sanity starter. Can be run standalone for hosted studio deploys, or embedded at /studio via @sanity/astro.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "sanity dev",
+    "start": "sanity start",
+    "build": "sanity build",
+    "deploy": "sanity deploy",
+    "manage": "sanity manage",
+    "typegen": "sanity typegen generate"
+  },
+  "dependencies": {
+    "@sanity/image-url": "^2.1.1",
+    "@sanity/vision": "^5.0.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "sanity": "^5.0.0",
+    "styled-components": "^6.1.13"
+  },
+  "devDependencies": {
+    "@sanity/cli": "^5.0.0",
+    "@types/react": "^19.0.0",
+    "typescript": "^5.6.0"
+  }
+}

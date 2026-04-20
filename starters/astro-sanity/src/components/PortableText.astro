@@ -1,0 +1,15 @@
+---
+import { renderPortableText } from '../lib/portable-text';
+
+interface Props {
+  /** Portable Text array from Sanity. */
+  value: unknown;
+  /** Wrapper class — defaults to the design system's prose class. */
+  class?: string;
+}
+
+const { value, class: className = 'prose-page' } = Astro.props;
+const html = renderPortableText(value);
+---
+
+{html && <div class={className} set:html={html} />}

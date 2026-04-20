@@ -1,0 +1,52 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
+import PageHeader from '../components/PageHeader.astro';
+import TeamGrid from '../components/TeamGrid.astro';
+import { fetchFromSanity } from '../lib/sanity';
+import { teamQuery } from '../lib/queries';
+import { breadcrumbJsonLd } from '../lib/structured-data';
+import type { SanityImageAsset } from '../lib/images';
+
+interface Member {
+  _id: string;
+  name: string;
+  slug?: string;
+  role?: string;
+  bio?: string;
+  photo?: SanityImageAsset | null;
+  featured?: boolean;
+  order?: number;
+}
+
+const members = (await fetchFromSanity<Member[] | null>(teamQuery)) ?? [];
+
+const trail = [
+  { name: 'Home', href: '/' },
+  { name: 'Team', href: '/team' },
+];
+---
+
+<BaseLayout
+  title="Team"
+  description="Meet the people behind the work — the senior team who will be on every engagement."
+  jsonLd={[breadcrumbJsonLd({ siteUrl: Astro.site ?? new URL('https://example.com'), trail })]}
+>
+  <Breadcrumb trail={trail} />
+
+  <PageHeader
+    eyebrow="Who you'll work with"
+    title="Team"
+    lead="Meet the people behind the work. No handoffs, no junior bait-and-switch — the senior team is on every engagement."
+  />
+
+  {
+    members.length > 0 ? (
+      <TeamGrid members={members} />
+    ) : (
+      <p class="text-lg text-[color:var(--color-muted)]">
+        Add team members in Sanity Studio (document type: <strong>Team member</strong>) to populate this page.
+      </p>
+    )
+  }
+</BaseLayout>

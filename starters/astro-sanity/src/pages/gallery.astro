@@ -1,0 +1,49 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
+import PageHeader from '../components/PageHeader.astro';
+import Gallery from '../components/Gallery.astro';
+import { fetchFromSanity } from '../lib/sanity';
+import { galleryQuery } from '../lib/queries';
+import { breadcrumbJsonLd } from '../lib/structured-data';
+import type { SanityImageAsset } from '../lib/images';
+
+interface GalleryItem {
+  _id: string;
+  image?: SanityImageAsset | null;
+  caption?: string;
+  category?: string;
+  featured?: boolean;
+}
+
+const items = (await fetchFromSanity<GalleryItem[] | null>(galleryQuery)) ?? [];
+
+const trail = [
+  { name: 'Home', href: '/' },
+  { name: 'Gallery', href: '/gallery' },
+];
+---
+
+<BaseLayout
+  title="Gallery"
+  description="A selection of our work — recent projects, finished engagements, and moments worth sharing."
+  jsonLd={[breadcrumbJsonLd({ siteUrl: Astro.site ?? new URL('https://example.com'), trail })]}
+>
+  <Breadcrumb trail={trail} />
+
+  <PageHeader
+    eyebrow="Work"
+    title="Gallery"
+    lead="A selection of recent projects and moments from the studio."
+  />
+
+  {
+    items.length > 0 ? (
+      <Gallery items={items} />
+    ) : (
+      <p class="text-lg text-[color:var(--color-muted)]">
+        Upload images in Sanity Studio (document type: <strong>Gallery image</strong>) to populate this page.
+      </p>
+    )
+  }
+</BaseLayout>

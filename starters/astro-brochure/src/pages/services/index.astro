@@ -1,0 +1,45 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import ServiceCard from '../../components/ServiceCard.astro';
+import { breadcrumbJsonLd } from '../../lib/structured-data';
+
+const services = (await getCollection('services'))
+  .filter((entry) => !entry.data.draft)
+  .sort((a, b) => a.data.order - b.data.order);
+
+const trail = [
+  { name: 'Home', href: '/' },
+  { name: 'Services', href: '/services' },
+];
+---
+
+<BaseLayout
+  title="Services"
+  description="An overview of how we work with clients: consultation, discovery and planning, and full implementation."
+  jsonLd={[breadcrumbJsonLd({ siteUrl: Astro.site ?? new URL('https://example.com'), trail })]}
+>
+  <Breadcrumb trail={trail} />
+
+  <PageHeader
+    eyebrow="What we do"
+    title="Services"
+    lead="Three ways to work together. Pick the entry point that matches where your project is right now."
+  />
+
+  <ul role="list" class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+    {
+      services.map((entry) => (
+        <li>
+          <ServiceCard
+            title={entry.data.title}
+            summary={entry.data.summary}
+            href={`/services/${entry.data.slug ?? entry.id}`}
+          />
+        </li>
+      ))
+    }
+  </ul>
+</BaseLayout>

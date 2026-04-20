@@ -1,0 +1,51 @@
+---
+interface Item {
+  id?: string;
+  quote: string;
+  author: string;
+  role?: string;
+  org?: string;
+}
+
+interface Props {
+  items: Item[];
+  heading?: string;
+  lead?: string;
+}
+
+const { items, heading, lead } = Astro.props;
+---
+
+<section class="flex flex-col gap-8">
+  {
+    (heading || lead) && (
+      <header class="flex flex-col gap-3">
+        {heading && <h2>{heading}</h2>}
+        {lead && (
+          <p class="max-w-2xl text-lg leading-relaxed text-[color:var(--color-muted)]">{lead}</p>
+        )}
+      </header>
+    )
+  }
+
+  <ul role="list" class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+    {
+      items.map((item) => (
+        <li class="surface-card flex h-full flex-col gap-4">
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" class="text-[color:var(--color-accent)]">
+            <path fill="currentColor" d="M7.17 6C4.87 6 3 7.87 3 10.17c0 2.3 1.87 4.17 4.17 4.17.29 0 .58-.03.85-.09-.36 1.08-1.17 1.98-2.27 2.45a1 1 0 0 0 .79 1.84c2.93-1.26 4.63-3.92 4.63-7.28C11.17 7.86 9.3 6 7.17 6Zm9.66 0c-2.3 0-4.17 1.87-4.17 4.17 0 2.3 1.87 4.17 4.17 4.17.29 0 .58-.03.85-.09-.36 1.08-1.17 1.98-2.27 2.45a1 1 0 0 0 .79 1.84C19.13 17.28 20.83 14.62 20.83 11.26 20.83 7.86 18.96 6 16.83 6Z" />
+          </svg>
+          <blockquote class="text-base leading-relaxed">“{item.quote}”</blockquote>
+          <footer class="mt-auto text-sm">
+            <p class="font-semibold text-[color:var(--color-text)]">{item.author}</p>
+            {(item.role || item.org) && (
+              <p class="text-[color:var(--color-muted)]">
+                {[item.role, item.org].filter(Boolean).join(' · ')}
+              </p>
+            )}
+          </footer>
+        </li>
+      ))
+    }
+  </ul>
+</section>

@@ -1,0 +1,148 @@
+{
+  "$schema": "../../schemas/site-brief.schema.json",
+  "briefVersion": "1.0.0",
+  "clientSlug": "harbor-and-vale",
+  "createdAt": "2026-04-19T13:40:00-07:00",
+
+  "businessName": "Harbor & Vale Realty",
+  "businessDescription": "A two-broker boutique real estate practice on the northern Oregon coast, serving Astoria, Seaside, Cannon Beach, and Manzanita. Harbor & Vale specializes in coastal primary residences and second homes — including historic Astoria craftsman homes and beachside vacation properties.",
+  "targetAudience": "Out-of-state buyers (Portland metro, Seattle, Bay Area) searching for a coast home or second home; relocating remote workers; and locals upsizing/downsizing within the north-coast communities. Secondary: sellers looking for a boutique alternative to big-box brokerages.",
+  "websiteGoal": "Generate qualified seller and buyer leads in the four north-coast towns — specifically, get visitors to request a valuation (sellers) or set up a viewing (buyers), with enough local-market credibility content to beat out big-brand realtor sites on long-tail local search.",
+
+  "pagesRequired": [
+    { "slug": "home",            "title": "Home",                "purpose": "Establish trust, surface featured listings, push to valuation + contact.", "priority": "must-have" },
+    { "slug": "listings",        "title": "Listings",            "purpose": "Active MLS listings with filters (town, beds, price).",                   "priority": "must-have" },
+    { "slug": "listing",         "title": "Listing Detail",      "purpose": "Dynamic per-property page with photos, map, mortgage estimate, CTA.",    "priority": "must-have" },
+    { "slug": "sold",            "title": "Recently Sold",       "purpose": "Social proof — last 12 months of closed sales.",                         "priority": "should-have" },
+    { "slug": "neighborhoods",   "title": "Neighborhoods",       "purpose": "Landing page per town (Astoria, Seaside, Cannon Beach, Manzanita).",     "priority": "must-have" },
+    { "slug": "neighborhood",    "title": "Neighborhood Detail", "purpose": "Dynamic per-town SEO page with market stats, guide, and local listings.","priority": "must-have" },
+    { "slug": "sellers",         "title": "For Sellers",         "purpose": "How we sell + home valuation request form.",                             "priority": "must-have" },
+    { "slug": "buyers",          "title": "For Buyers",          "purpose": "Buying guide + buyer consultation request form.",                        "priority": "must-have" },
+    { "slug": "about",           "title": "About",               "purpose": "Broker bios, story, local ties.",                                        "priority": "must-have" },
+    { "slug": "testimonials",    "title": "Testimonials",        "purpose": "Past client quotes with context (town, type of sale).",                  "priority": "should-have" },
+    { "slug": "journal",         "title": "Journal",             "purpose": "Market-insight blog — monthly cadence.",                                 "priority": "should-have" },
+    { "slug": "contact",         "title": "Contact",             "purpose": "Office info, map, form, schedule a call link.",                          "priority": "must-have" }
+  ],
+  "contentSectionsPerPage": {
+    "home":          ["hero", "featured-listings", "neighborhoods-grid", "valuation-cta", "testimonial-strip", "latest-journal"],
+    "listings":      ["filter-bar", "map-toggle", "listing-grid", "load-more"],
+    "listing":       ["photo-carousel", "key-facts", "description", "map", "mortgage-estimate", "agent-card", "similar-listings"],
+    "sold":          ["filter-bar", "sold-grid"],
+    "neighborhoods": ["hero", "town-grid"],
+    "neighborhood":  ["hero", "market-stats", "guide", "listings-in-town", "agent-cta"],
+    "sellers":       ["pitch", "process-steps", "valuation-form", "testimonials"],
+    "buyers":        ["pitch", "process-steps", "buyer-form", "featured-listings"],
+    "about":         ["story", "broker-bios", "values", "press-mentions"],
+    "testimonials":  ["testimonial-grid"],
+    "journal":       ["latest", "archive-by-year"],
+    "contact":       ["map", "office-info", "form", "calendly-embed"]
+  },
+
+  "brandColors": {
+    "primary":    "#1F3A44",
+    "secondary":  "#F5EFE4",
+    "accent":     "#C9823B",
+    "background": "#FBF8F2",
+    "text":       "#1C1C1A",
+    "neutrals":   ["#E7DFCF", "#9B8E78", "#4A5760"],
+    "notes": "Calm, coastal, grown-up. Deep harbor teal as primary, warm sand as background, muted brass as accent. Avoid clichéd 'beachy turquoise'."
+  },
+  "typographyPreferences": {
+    "heading": "A quiet modern serif — Tiempos, Fraunces, or similar. No condensed display faces.",
+    "body":    "A humanist sans — Söhne, Inter, or similar.",
+    "mono":    "",
+    "scale":   "comfortable",
+    "notes":   "Must read well at long paragraph length on the neighborhood detail pages."
+  },
+  "designStyle": "editorial",
+  "toneOfVoice": "warm",
+
+  "imagesLogoAvailability": {
+    "logo": {
+      "status": "provided",
+      "source": "Dropbox: 'H&V Brand/Logo/Final'. SVG + PNG in three lockups (full, stacked, mark-only).",
+      "formats": ["svg", "png"],
+      "notes": "Use full lockup in footer, stacked in header on desktop, mark-only on mobile."
+    },
+    "images": {
+      "status": "partial",
+      "source": "Past listing photos are on their MLS; they own rights to a library of ~80 town/landscape photos in Dropbox. No team portraits on-brand yet.",
+      "count": 80,
+      "notes": "Need a team shoot + four town cover shots. Listing photos flow through MLS/IDX automatically."
+    },
+    "brandGuidelinesUrl": ""
+  },
+
+  "requiredFeatures": [
+    "listings",
+    "search",
+    "map",
+    "contact-form",
+    "blog",
+    "newsletter-signup",
+    "testimonials",
+    "analytics"
+  ],
+
+  "technologyStackPreference": "nextjs",
+  "hostingPlatform": "vercel",
+
+  "animationLevel": "subtle",
+  "interactiveElements": [
+    "hover-effects",
+    "sticky-nav",
+    "map-interaction",
+    "filter-ui",
+    "lightbox"
+  ],
+
+  "primaryCTA": {
+    "label": "Request a home valuation",
+    "kind": "request-quote",
+    "target": "/sellers#valuation-form"
+  },
+  "serviceArea": {
+    "scope": "local",
+    "regions": ["Astoria, OR", "Seaside, OR", "Cannon Beach, OR", "Manzanita, OR", "Gearhart, OR", "Hammond, OR"],
+    "notes": "Primary four towns get dedicated landing pages; the smaller two are listed but not featured."
+  },
+  "seoKeywords": [
+    "Astoria Oregon real estate",
+    "Cannon Beach homes for sale",
+    "Seaside Oregon realtor",
+    "Manzanita OR real estate",
+    "north coast Oregon homes",
+    "Astoria craftsman homes for sale",
+    "Oregon coast second home",
+    "boutique realtor north coast Oregon"
+  ],
+  "legalPages": ["privacy-policy", "terms-of-service", "accessibility-statement"],
+  "integrations": [
+    { "service": "mls-idx",      "purpose": "Active + sold listings feed for the RMLS (Portland) + WCMLS overlap.", "credentialsOwner": "client", "notes": "Client already has an IDX subscription through Showcase IDX; can migrate to a Next.js-friendly provider if Showcase is too rigid." },
+    { "service": "google-maps",  "purpose": "Listing detail + neighborhood pages + contact map.",                   "credentialsOwner": "agency" },
+    { "service": "mailchimp",    "purpose": "Monthly market newsletter.",                                           "credentialsOwner": "client" },
+    { "service": "calendly",     "purpose": "Schedule-a-call embed on contact + sellers pages.",                    "credentialsOwner": "client" },
+    { "service": "google-analytics", "purpose": "Lead attribution for buyer vs seller flows.",                       "credentialsOwner": "agency" }
+  ],
+  "cmsPreference": "payload",
+  "contentSource": "mixed",
+  "dataComplexity": "relational",
+
+  "ticketingNeeds": {
+    "enabled": false,
+    "platform": "none"
+  },
+  "listingNeeds": {
+    "enabled": true,
+    "kind": "real-estate",
+    "source": "mls-idx",
+    "estimatedCount": 120,
+    "updateFrequency": "hourly",
+    "notes": "Active listings from MLS/IDX (hourly sync). Brokers also hand-curate a short 'featured' list in Payload."
+  },
+
+  "previewOnly": false,
+  "publishMode": "staging",
+
+  "notes": "Compliance-sensitive: MLS/IDX feeds carry required attribution and data-display rules per the local MLS. Every listing detail page must include the required IDX disclaimer and broker attribution in the footer. Brokers want the ability to mark a listing as 'featured' from the CMS and have it bubble to home page."
+}

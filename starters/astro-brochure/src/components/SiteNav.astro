@@ -1,0 +1,48 @@
+---
+import { site, type NavLink } from '../lib/site';
+
+interface Props {
+  current: string;
+  variant?: 'header' | 'mobile';
+}
+
+const { current, variant = 'header' } = Astro.props;
+
+const normalize = (href: string): string => (href === '/' ? '/' : href.replace(/\/$/, ''));
+const currentPath = normalize(current);
+
+const isActive = (link: NavLink): boolean => {
+  const href = normalize(link.href);
+  if (href === '/') return currentPath === '/';
+  return currentPath === href || currentPath.startsWith(`${href}/`);
+};
+
+const navClass =
+  variant === 'header'
+    ? 'hidden items-center gap-8 md:flex'
+    : 'flex flex-col gap-1 p-4';
+
+const linkClass = (active: boolean): string => {
+  const base =
+    variant === 'header'
+      ? 'text-sm font-medium no-underline transition-colors'
+      : 'block w-full px-3 py-3 text-base rounded-[var(--radius-md)] no-underline';
+  return active
+    ? `${base} text-[color:var(--color-primary)]`
+    : `${base} text-[color:var(--color-muted)] hover:text-[color:var(--color-text)]`;
+};
+---
+
+<nav aria-label="Primary" class={navClass}>
+  {
+    site.nav.primary.map((link) => (
+      <a
+        href={link.href}
+        class={linkClass(isActive(link))}
+        aria-current={isActive(link) ? 'page' : undefined}
+      >
+        {link.label}
+      </a>
+    ))
+  }
+</nav>

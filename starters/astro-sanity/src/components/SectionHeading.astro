@@ -1,0 +1,28 @@
+---
+interface Props {
+  eyebrow?: string;
+  title: string;
+  lead?: string;
+  align?: 'start' | 'center';
+  as?: 'h2' | 'h3';
+}
+
+const { eyebrow, title, lead, align = 'start', as: Tag = 'h2' } = Astro.props;
+const alignClass = align === 'center' ? 'text-center items-center' : '';
+---
+
+<header class={`flex flex-col gap-3 ${alignClass}`}>
+  {
+    eyebrow && (
+      <p class="text-sm font-semibold uppercase tracking-wide text-[color:var(--color-accent)]">
+        {eyebrow}
+      </p>
+    )
+  }
+  <Tag class="max-w-3xl">{title}</Tag>
+  {
+    lead && (
+      <p class="max-w-2xl text-lg leading-relaxed text-[color:var(--color-muted)]">{lead}</p>
+    )
+  }
+</header>

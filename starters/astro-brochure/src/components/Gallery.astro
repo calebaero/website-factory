@@ -1,0 +1,60 @@
+---
+interface GalleryItem {
+  id?: string;
+  caption: string;
+  alt: string;
+  src?: string;
+  featured?: boolean;
+}
+
+interface Props {
+  items: GalleryItem[];
+  heading?: string;
+  lead?: string;
+}
+
+const { items, heading, lead } = Astro.props;
+---
+
+<section class="flex flex-col gap-8">
+  {
+    (heading || lead) && (
+      <header class="flex flex-col gap-3">
+        {heading && <h2>{heading}</h2>}
+        {lead && (
+          <p class="max-w-2xl text-lg leading-relaxed text-[color:var(--color-muted)]">{lead}</p>
+        )}
+      </header>
+    )
+  }
+
+  <ul role="list" class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+    {
+      items.map((item, index) => (
+        <li class="overflow-hidden rounded-[var(--radius-lg)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)]">
+          <figure class="flex h-full flex-col">
+            <div class="aspect-[4/3] overflow-hidden">
+              {item.src ? (
+                <img
+                  src={item.src}
+                  alt={item.alt}
+                  width="800"
+                  height="600"
+                  loading={index < 3 ? 'eager' : 'lazy'}
+                  decoding="async"
+                  fetchpriority={index === 0 ? 'high' : 'auto'}
+                  class="h-full w-full object-cover"
+                />
+              ) : (
+                <div class="h-full w-full bg-[color:var(--color-border)]" aria-hidden="true" />
+              )}
+            </div>
+            <figcaption class="px-4 py-3 text-sm text-[color:var(--color-muted)]">
+              {item.caption}
+            </figcaption>
+          </figure>
+        </li>
+      ))
+    }
+  </ul>
+</section>

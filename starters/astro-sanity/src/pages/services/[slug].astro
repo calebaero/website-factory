@@ -1,0 +1,96 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import PortableText from '../../components/PortableText.astro';
+import SanityImage from '../../components/SanityImage.astro';
+import CTAButton from '../../components/CTAButton.astro';
+import { fetchFromSanity } from '../../lib/sanity';
+import { servicesQuery, serviceBySlugQuery } from '../../lib/queries';
+import { breadcrumbJsonLd } from '../../lib/structured-data';
+import type { SanityImageAsset } from '../../lib/images';
+
+interface Service {
+  _id: string;
+  title: string;
+  slug: string;
+  summary: string;
+  icon?: string;
+  heroImage?: SanityImageAsset | null;
+  body?: unknown;
+  priceLabel?: string;
+  cta?: { label: string; href: string; external?: boolean; variant?: 'primary' | 'accent' | 'ghost' };
+  seo?: never;
+}
+
+export async function getStaticPaths() {
+  const services = (await fetchFromSanity<{ slug: string }[] | null>(servicesQuery)) ?? [];
+  return services.map((entry) => ({ params: { slug: entry.slug } }));
+}
+
+const { slug } = Astro.params as { slug: string };
+const entry = await fetchFromSanity<Service | null>(serviceBySlugQuery, { slug });
+
+if (!entry) {
+  return Astro.redirect('/services', 302);
+}
+
+const trail = [
+  { name: 'Home', href: '/' },
+  { name: 'Services', href: '/services' },
+  { name: entry.title, href: `/services/${entry.slug}` },
+];
+---
+
+<BaseLayout
+  title={entry.title}
+  description={entry.summary}
+  ogType="article"
+  seoOverrides={entry.seo ?? undefined}
+  jsonLd={[breadcrumbJsonLd({ siteUrl: Astro.site ?? new URL('https://example.com'), trail })]}
+>
+  <Breadcrumb trail={trail} />
+
+  <PageHeader eyebrow="Service" title={entry.title} lead={entry.summary} />
+
+  {
+    entry.heroImage?.asset && (
+      <figure class="mb-10 overflow-hidden rounded-[var(--radius-lg)] border border-[color:var(--color-border)]">
+        <SanityImage
+          image={entry.heroImage}
+          width={1200}
+          height={600}
+          sizes="(min-width: 1024px) 960px, 100vw"
+          priority
+          aspectRatio="2 / 1"
+          class="w-full object-cover"
+        />
+      </figure>
+    )
+  }
+
+  {
+    entry.priceLabel && (
+      <p class="mb-10 inline-flex items-center gap-2 rounded-[var(--radius-md)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-1.5 text-sm font-semibold">
+        {entry.priceLabel}
+      </p>
+    )
+  }
+
+  <article class="prose-page">
+    <PortableText value={entry.body} />
+  </article>
+
+  <section class="mt-16 border-t border-[color:var(--color-border)] pt-10">
+    <p class="text-lg text-[color:var(--color-muted)]">Ready to start?</p>
+    <p class="mt-3 flex flex-wrap gap-3">
+      <CTAButton
+        href={entry.cta?.href ?? '/contact'}
+        label={entry.cta?.label ?? 'Get in touch'}
+        variant={entry.cta?.variant ?? 'accent'}
+        external={entry.cta?.external}
+      />
+      <CTAButton href="/services" label="See other services" variant="ghost" />
+    </p>
+  </section>
+</BaseLayout>

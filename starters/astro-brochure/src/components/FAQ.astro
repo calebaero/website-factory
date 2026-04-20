@@ -1,0 +1,46 @@
+---
+interface FaqItem {
+  id?: string;
+  question: string;
+  answer: string;
+}
+
+interface Props {
+  items: FaqItem[];
+  heading?: string;
+  lead?: string;
+}
+
+const { items, heading, lead } = Astro.props;
+---
+
+<section aria-labelledby={heading ? 'faq-heading' : undefined} class="flex flex-col gap-8">
+  {
+    (heading || lead) && (
+      <header class="flex flex-col gap-3">
+        {heading && <h2 id="faq-heading">{heading}</h2>}
+        {lead && (
+          <p class="max-w-2xl text-lg leading-relaxed text-[color:var(--color-muted)]">{lead}</p>
+        )}
+      </header>
+    )
+  }
+
+  <ul class="divide-y divide-[color:var(--color-border)] rounded-[var(--radius-lg)] border border-[color:var(--color-border)] bg-[color:var(--color-background)]" role="list">
+    {
+      items.map((item) => (
+        <li>
+          <details class="group px-5 py-4">
+            <summary class="flex cursor-pointer list-none items-start justify-between gap-6 text-base font-semibold focus-visible:outline-none">
+              <span>{item.question}</span>
+              <span aria-hidden="true" class="mt-1 transition-transform duration-200 group-open:rotate-45 text-[color:var(--color-muted)]">+</span>
+            </summary>
+            <div class="mt-3 max-w-prose text-base leading-relaxed text-[color:var(--color-muted)]">
+              {item.answer}
+            </div>
+          </details>
+        </li>
+      ))
+    }
+  </ul>
+</section>

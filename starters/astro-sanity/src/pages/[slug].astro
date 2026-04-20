@@ -1,0 +1,100 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
+import PageHeader from '../components/PageHeader.astro';
+import PortableText from '../components/PortableText.astro';
+import SanityImage from '../components/SanityImage.astro';
+import SectionBlock from '../components/SectionBlock.astro';
+import { fetchFromSanity } from '../lib/sanity';
+import { pagesQuery, pageBySlugQuery } from '../lib/queries';
+import { breadcrumbJsonLd } from '../lib/structured-data';
+import type { SanityImageAsset } from '../lib/images';
+
+interface Page {
+  _id: string;
+  title: string;
+  slug: string;
+  summary?: string;
+  heroImage?: SanityImageAsset | null;
+  body?: unknown;
+  sections?: Parameters<typeof SectionBlock>[0][];
+  seo?: never;
+}
+
+/**
+ * Catch-all route for flexible pages authored in Sanity. Slugs that clash
+ * with a dedicated route above (about, contact, services, faq, gallery,
+ * team, blog, privacy, terms) are filtered out so the hard-coded page wins.
+ */
+const RESERVED = new Set([
+  'about',
+  'contact',
+  'services',
+  'faq',
+  'gallery',
+  'team',
+  'blog',
+  'privacy',
+  'terms',
+]);
+
+export async function getStaticPaths() {
+  const pages = (await fetchFromSanity<{ slug: string }[] | null>(pagesQuery)) ?? [];
+  return pages
+    .filter((p) => typeof p.slug === 'string' && !RESERVED.has(p.slug))
+    .map((p) => ({ params: { slug: p.slug } }));
+}
+
+const { slug } = Astro.params as { slug: string };
+const page = await fetchFromSanity<Page | null>(pageBySlugQuery, { slug });
+
+if (!page) {
+  return Astro.redirect('/404', 302);
+}
+
+const trail = [
+  { name: 'Home', href: '/' },
+  { name: page.title, href: `/${page.slug}` },
+];
+---
+
+<BaseLayout
+  title={page.title}
+  description={page.summary}
+  seoOverrides={page.seo ?? undefined}
+  jsonLd={[breadcrumbJsonLd({ siteUrl: Astro.site ?? new URL('https://example.com'), trail })]}
+>
+  <Breadcrumb trail={trail} />
+
+  <PageHeader title={page.title} lead={page.summary} />
+
+  {
+    page.heroImage?.asset && (
+      <figure class="mb-10 overflow-hidden rounded-[var(--radius-lg)] border border-[color:var(--color-border)]">
+        <SanityImage
+          image={page.heroImage}
+          width={1200}
+          height={600}
+          sizes="(min-width: 1024px) 960px, 100vw"
+          priority
+          aspectRatio="2 / 1"
+          class="w-full object-cover"
+        />
+      </figure>
+    )
+  }
+
+  {
+    page.body && (
+      <article class="prose-page">
+        <PortableText value={page.body} />
+      </article>
+    )
+  }
+
+  {
+    page.sections?.map((section) => (
+      <SectionBlock {...section} />
+    ))
+  }
+</BaseLayout>

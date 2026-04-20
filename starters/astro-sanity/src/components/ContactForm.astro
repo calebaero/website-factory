@@ -1,0 +1,118 @@
+---
+import { HONEYPOT_FIELD, TIMESTAMP_FIELD } from '../lib/forms';
+
+interface Props {
+  endpoint?: string | null;
+  /** When a real endpoint is not wired, the form becomes a mailto: with a visible warning. */
+  fallbackEmail?: string;
+}
+
+const endpoint = (Astro.props.endpoint ?? import.meta.env.PUBLIC_CONTACT_ENDPOINT) || null;
+const fallbackEmail = Astro.props.fallbackEmail ?? '';
+const hasEndpoint = typeof endpoint === 'string' && endpoint.length > 0;
+const actionHref = hasEndpoint ? endpoint : fallbackEmail ? `mailto:${fallbackEmail}` : '#';
+---
+
+<form
+  id="contact-form"
+  method="POST"
+  action={actionHref}
+  class="flex flex-col gap-5"
+  novalidate
+  data-endpoint={hasEndpoint ? endpoint : ''}
+  data-fallback-email={hasEndpoint ? '' : fallbackEmail}
+>
+  {
+    !hasEndpoint && (
+      <div role="alert" class="surface-card border-[color:var(--color-accent)] bg-[color:var(--color-surface)] text-sm">
+        <strong>Form endpoint not configured.</strong> Set <code class="font-mono">PUBLIC_CONTACT_ENDPOINT</code> in your <code class="font-mono">.env</code> before launch. Until then, submissions open a mail client.
+      </div>
+    )
+  }
+
+  <div class="grid gap-5 sm:grid-cols-2">
+    <label class="flex flex-col gap-2 text-sm font-medium">
+      <span>Your name</span>
+      <input class="field-base" type="text" name="name" required autocomplete="name" maxlength="120" />
+    </label>
+    <label class="flex flex-col gap-2 text-sm font-medium">
+      <span>Your email</span>
+      <input class="field-base" type="email" name="email" required autocomplete="email" maxlength="240" />
+    </label>
+  </div>
+
+  <label class="flex flex-col gap-2 text-sm font-medium">
+    <span>Phone <span class="font-normal text-[color:var(--color-muted)]">(optional)</span></span>
+    <input class="field-base" type="tel" name="phone" autocomplete="tel" maxlength="40" />
+  </label>
+
+  <label class="flex flex-col gap-2 text-sm font-medium">
+    <span>How can we help?</span>
+    <textarea class="field-base" name="message" required rows="6" maxlength="5000"></textarea>
+  </label>
+
+  <label class="flex items-start gap-3 text-sm leading-relaxed text-[color:var(--color-muted)]">
+    <input type="checkbox" name="consent" required class="mt-1" />
+    <span>I agree to the <a href="/privacy" class="underline">privacy policy</a> and consent to being contacted about this inquiry.</span>
+  </label>
+
+  {/* Anti-spam honeypot — hidden from humans, visible to bots. */}
+  <div aria-hidden="true" class="visually-hidden">
+    <label>
+      Leave this field empty
+      <input type="text" name={HONEYPOT_FIELD} tabindex="-1" autocomplete="off" />
+    </label>
+  </div>
+  <input type="hidden" name={TIMESTAMP_FIELD} value="" />
+
+  <div class="flex flex-wrap items-center gap-4">
+    <button type="submit" class="button-base button-accent">Send message</button>
+    <p id="contact-status" role="status" class="text-sm text-[color:var(--color-muted)]"></p>
+  </div>
+</form>
+
+<script>
+  import { validateSpamInputs, endpointUrl, TIMESTAMP_FIELD } from '../lib/forms';
+
+  const form = document.getElementById('contact-form') as HTMLFormElement | null;
+  const status = document.getElementById('contact-status');
+  if (form && status) {
+    const tsField = form.querySelector<HTMLInputElement>(`input[name="${TIMESTAMP_FIELD}"]`);
+    if (tsField) tsField.value = String(Date.now());
+
+    form.addEventListener('submit', async (event) => {
+      const endpoint = endpointUrl();
+      if (!endpoint) return;
+
+      event.preventDefault();
+      const formData = new FormData(form);
+      const failure = validateSpamInputs(formData);
+      if (failure) {
+        status.textContent = "Submission looked automated. If you're human, refresh and try again.";
+        return;
+      }
+      const submitButton = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+      if (submitButton) submitButton.disabled = true;
+      status.textContent = 'Sending…';
+
+      try {
+        const response = await fetch(endpoint, {
+          method: 'POST',
+          headers: { Accept: 'application/json' },
+          body: formData,
+        });
+        if (response.ok) {
+          form.reset();
+          if (tsField) tsField.value = String(Date.now());
+          status.textContent = 'Thanks — your message is on its way.';
+        } else {
+          status.textContent = "That didn't go through. Please email us directly.";
+        }
+      } catch {
+        status.textContent = "Network error. Please try again or email us directly.";
+      } finally {
+        if (submitButton) submitButton.disabled = false;
+      }
+    });
+  }
+</script>

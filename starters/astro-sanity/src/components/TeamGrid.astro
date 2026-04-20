@@ -1,0 +1,44 @@
+---
+import TeamMemberCard from './TeamMemberCard.astro';
+import type { SanityImageAsset } from '../lib/images';
+
+interface Member {
+  _id?: string;
+  name: string;
+  slug?: string;
+  role?: string;
+  bio?: string;
+  photo?: SanityImageAsset | null;
+}
+
+interface Props {
+  members: Member[];
+  heading?: string;
+  lead?: string;
+}
+
+const { members, heading, lead } = Astro.props;
+---
+
+<section class="flex flex-col gap-8">
+  {
+    (heading || lead) && (
+      <header class="flex flex-col gap-3">
+        {heading && <h2>{heading}</h2>}
+        {lead && (
+          <p class="max-w-2xl text-lg leading-relaxed text-[color:var(--color-muted)]">{lead}</p>
+        )}
+      </header>
+    )
+  }
+
+  <ul role="list" class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+    {
+      members.map((m) => (
+        <li>
+          <TeamMemberCard name={m.name} role={m.role} bio={m.bio} photo={m.photo} slug={m.slug} />
+        </li>
+      ))
+    }
+  </ul>
+</section>

@@ -1,0 +1,43 @@
+{
+  "name": "website-factory",
+  "description": "End-to-end Claude Code plugin for agency-style website production: client intake, planning, starter kits, build orchestration, CMS/data wiring, QA, and deployment — packaged as a reusable factory so every new site follows the same proven pipeline.",
+  "version": "0.1.0-alpha.1",
+  "keywords": [
+    "website",
+    "agency",
+    "scaffolding",
+    "starter-kit",
+    "intake",
+    "cms",
+    "qa",
+    "deployment",
+    "claude-code-plugin",
+    "automation"
+  ],
+  "userConfig": {
+    "default_workspace_root": {
+      "type": "string",
+      "title": "Default workspace root",
+      "description": "Default filesystem directory where newly scaffolded client websites are created. Agency-wide fallback; individual client intakes may override.",
+      "default": "~/websites"
+    },
+    "default_package_manager": {
+      "type": "string",
+      "title": "Default package manager",
+      "description": "Agency-wide preferred package manager used when scaffolding a new site (npm, pnpm, yarn, or bun). Individual starter kits may override.",
+      "default": "pnpm"
+    },
+    "default_preview_platform": {
+      "type": "string",
+      "title": "Default preview platform",
+      "description": "Agency-wide preview / hosting platform used for preview deployments during build and QA phases (vercel, netlify, cloudflare, or local).",
+      "default": "vercel"
+    },
+    "default_publish_mode": {
+      "type": "string",
+      "title": "Default publish mode",
+      "description": "Agency-wide publishing behavior for deployment phase. `preview` never promotes automatically; `staging` promotes to a staging env; `production` promotes straight to prod after QA gates pass. Accepted values: preview, staging, production.",
+      "default": "preview"
+    }
+  }
+}

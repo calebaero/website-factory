@@ -1,0 +1,87 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Hero from '../components/Hero.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import ServiceCard from '../components/ServiceCard.astro';
+import Testimonials from '../components/Testimonials.astro';
+import CTAButton from '../components/CTAButton.astro';
+import { site } from '../lib/site';
+
+const services = (await getCollection('services'))
+  .filter((entry) => !entry.data.draft)
+  .sort((a, b) => a.data.order - b.data.order)
+  .slice(0, 3);
+
+const testimonials = (await getCollection('testimonials'))
+  .filter((entry) => entry.data.featured)
+  .sort((a, b) => a.data.order - b.data.order);
+---
+
+<BaseLayout
+  title={`${site.business.name}: ${site.business.tagline}`}
+  description={site.business.shortDescription}
+  ogType="website"
+  includeOrganization
+>
+  <Hero
+    eyebrow={site.business.tagline}
+    title={`${site.business.name} — ${site.business.tagline}`}
+    lead={site.business.shortDescription}
+    primaryCta={site.cta.primary}
+    secondaryCta={site.cta.secondary}
+  />
+
+  <section class="mt-16 flex flex-col gap-10 md:mt-24">
+    <SectionHeading
+      eyebrow="How we help"
+      title="Services"
+      lead="Three clear ways to work with us, each with a concrete scope and a fixed fee."
+    />
+
+    <ul role="list" class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+      {
+        services.map((entry) => (
+          <li>
+            <ServiceCard
+              title={entry.data.title}
+              summary={entry.data.summary}
+              href={`/services/${entry.data.slug ?? entry.id}`}
+            />
+          </li>
+        ))
+      }
+    </ul>
+
+    <p>
+      <CTAButton href="/services" label="See all services" variant="ghost" />
+    </p>
+  </section>
+
+  {
+    testimonials.length > 0 && (
+      <section class="mt-20 md:mt-24">
+        <Testimonials
+          items={testimonials.map((t) => ({ id: t.id, ...t.data }))}
+          heading="What clients say"
+          lead="A sample of the kind of work — and the kind of working relationship — we aim to repeat."
+        />
+      </section>
+    )
+  }
+
+  <section class="mt-20 rounded-[var(--radius-xl)] bg-[color:var(--color-primary)] p-10 text-[color:var(--color-primary-contrast)] md:mt-24 md:p-16">
+    <div class="grid items-center gap-6 md:grid-cols-[1.4fr_1fr]">
+      <div>
+        <p class="text-sm font-semibold uppercase tracking-wide opacity-80">Ready when you are</p>
+        <h2 class="mt-3 text-3xl md:text-4xl">Let's see if we're a fit.</h2>
+        <p class="mt-4 max-w-xl text-base leading-relaxed opacity-90">
+          Tell us a little about your project and we'll come back with next steps within two business days.
+        </p>
+      </div>
+      <div class="flex md:justify-end">
+        <CTAButton href="/contact" label="Start a conversation" variant="accent" />
+      </div>
+    </div>
+  </section>
+</BaseLayout>

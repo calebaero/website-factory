@@ -1,0 +1,420 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://website-factory.dev/schemas/site-plan.schema.json",
+  "title": "Site Plan",
+  "description": "Canonical planning artifact for the website-factory plugin. Produced from a site-brief; consumed by scaffold, CMS, QA, and deployment phases.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "planVersion",
+    "projectSlug",
+    "archetype",
+    "chosenStarter",
+    "chosenStack",
+    "cmsMode",
+    "hostingPlan",
+    "sitemap",
+    "routes",
+    "sectionMap",
+    "contentModel",
+    "designTokens",
+    "featureFlags",
+    "qaChecklist",
+    "deploymentChecklist",
+    "risks",
+    "openQuestions"
+  ],
+  "properties": {
+    "$schema": { "type": "string" },
+    "planVersion": {
+      "type": "string",
+      "description": "Semver version of the site-plan contract this document was authored against. Current: 1.0.0.",
+      "pattern": "^\\d+\\.\\d+\\.\\d+(-[\\w.]+)?$",
+      "default": "1.0.0"
+    },
+    "briefRef": {
+      "type": "object",
+      "description": "Pointer back to the brief this plan was generated from.",
+      "additionalProperties": false,
+      "properties": {
+        "path": { "type": "string", "description": "Filesystem path relative to the project workspace." },
+        "briefVersion": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+(-[\\w.]+)?$" },
+        "hash": { "type": "string", "description": "Optional content hash for change detection." }
+      }
+    },
+    "createdAt": { "type": "string", "format": "date-time" },
+
+    "projectSlug": {
+      "type": "string",
+      "description": "Kebab-case project identifier. Used as workspace directory name, repo name, and CMS project id.",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "maxLength": 64
+    },
+    "archetype": {
+      "type": "string",
+      "description": "Site archetype; drives template/starter bias and default sections.",
+      "enum": [
+        "music-venue",
+        "realtor",
+        "restaurant",
+        "portfolio",
+        "professional-services",
+        "saas-marketing",
+        "nonprofit",
+        "e-commerce",
+        "blog",
+        "event",
+        "educational",
+        "community",
+        "other"
+      ]
+    },
+
+    "chosenStarter": {
+      "type": "string",
+      "description": "Name of a starter under starters/<name>/ that will be copied during scaffolding.",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "chosenStack": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["framework", "packageManager"],
+      "properties": {
+        "framework": {
+          "type": "string",
+          "enum": [
+            "nextjs",
+            "astro",
+            "sveltekit",
+            "nuxt",
+            "remix",
+            "hugo",
+            "eleventy",
+            "wordpress",
+            "webflow",
+            "squarespace",
+            "other"
+          ]
+        },
+        "language": { "type": "string", "enum": ["typescript", "javascript", "php", "go", "ruby", "other"], "default": "typescript" },
+        "styling": { "type": "string", "enum": ["tailwind", "css-modules", "vanilla-extract", "styled-components", "sass", "plain-css", "other"] },
+        "packageManager": { "type": "string", "enum": ["npm", "pnpm", "yarn", "bun"] },
+        "notableLibraries": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Opinionated libraries the starter depends on (e.g. 'next-sanity', 'framer-motion', 'mdx')."
+        },
+        "nodeVersion": { "type": "string", "description": "e.g. '20.x'." }
+      }
+    },
+
+    "cmsMode": {
+      "type": "object",
+      "description": "How content is authored and delivered.",
+      "additionalProperties": false,
+      "required": ["provider"],
+      "properties": {
+        "provider": {
+          "type": "string",
+          "enum": [
+            "none",
+            "sanity",
+            "contentful",
+            "payload",
+            "wordpress-headless",
+            "strapi",
+            "markdown-files",
+            "notion",
+            "airtable",
+            "directus",
+            "other"
+          ]
+        },
+        "projectId": { "type": "string", "description": "Provider-side project/space id if known." },
+        "previewEnabled": { "type": "boolean", "default": false },
+        "studioLocation": {
+          "type": "string",
+          "enum": ["embedded", "external", "not-applicable"],
+          "default": "not-applicable",
+          "description": "Whether the CMS studio ships inside the repo, is hosted externally, or doesn't apply."
+        },
+        "notes": { "type": "string", "maxLength": 500 }
+      }
+    },
+
+    "hostingPlan": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["platform"],
+      "properties": {
+        "platform": {
+          "type": "string",
+          "enum": [
+            "vercel",
+            "netlify",
+            "cloudflare",
+            "aws-amplify",
+            "github-pages",
+            "self-hosted",
+            "wordpress-host",
+            "other"
+          ]
+        },
+        "domain":        { "type": "string", "description": "Intended production domain, if known." },
+        "previewUrl":    { "type": "string", "description": "Preview URL pattern or placeholder." },
+        "productionUrl": { "type": "string" },
+        "envVars": {
+          "type": "array",
+          "description": "Env var names required at deploy time. Values are NOT stored here.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "scope"],
+            "properties": {
+              "name": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]*$" },
+              "scope": { "type": "string", "enum": ["build", "runtime", "preview", "all"] },
+              "description": { "type": "string" },
+              "required": { "type": "boolean", "default": true }
+            }
+          }
+        },
+        "regions": { "type": "array", "items": { "type": "string" } },
+        "notes":   { "type": "string", "maxLength": 500 }
+      }
+    },
+
+    "sitemap": {
+      "type": "array",
+      "description": "Tree of pages, top level down. Each node may nest children.",
+      "items": { "$ref": "#/definitions/sitemapNode" }
+    },
+
+    "routes": {
+      "type": "array",
+      "description": "Flat list of routes the site exposes. One entry per URL pattern.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path", "title", "template"],
+        "properties": {
+          "path":     { "type": "string", "description": "URL path, e.g. '/', '/shows', '/listings/[slug]'." },
+          "title":    { "type": "string" },
+          "template": { "type": "string", "description": "Template/layout name the starter exposes, e.g. 'home', 'list', 'detail'." },
+          "dynamic":  { "type": "boolean", "default": false },
+          "params":   { "type": "array", "items": { "type": "string" } },
+          "contentType": { "type": "string", "description": "If dynamic, the contentModel type this route renders." },
+          "sitemapPriority": { "type": "number", "minimum": 0, "maximum": 1 }
+        }
+      }
+    },
+
+    "sectionMap": {
+      "type": "object",
+      "description": "Map of route path → ordered list of section entries rendered on that page.",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "type"],
+          "properties": {
+            "id":      { "type": "string", "description": "Stable id for this section instance (used by CMS references)." },
+            "type":    { "type": "string", "description": "Component/section type, e.g. 'hero', 'featured-list', 'cta-banner'." },
+            "heading": { "type": "string" },
+            "props":   { "type": "object", "description": "Freeform configuration passed to the section component." }
+          }
+        }
+      }
+    },
+
+    "contentModel": {
+      "type": "array",
+      "description": "CMS content types to deploy. Empty if cmsMode.provider = 'none'.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "slug", "fields"],
+        "properties": {
+          "name":      { "type": "string" },
+          "slug":      { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$" },
+          "singleton": { "type": "boolean", "default": false },
+          "description": { "type": "string" },
+          "fields": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["name", "type"],
+              "properties": {
+                "name":        { "type": "string", "pattern": "^[a-z][a-zA-Z0-9]*$" },
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "string",
+                    "text",
+                    "markdown",
+                    "richText",
+                    "image",
+                    "file",
+                    "url",
+                    "slug",
+                    "date",
+                    "datetime",
+                    "number",
+                    "boolean",
+                    "reference",
+                    "array",
+                    "object",
+                    "geopoint",
+                    "color"
+                  ]
+                },
+                "required":    { "type": "boolean", "default": false },
+                "description": { "type": "string" },
+                "of":          { "type": "string", "description": "For type=array or type=reference, the target type slug." },
+                "options":     { "type": "object", "description": "Provider-agnostic field options (list choices, validation, etc.)." }
+              }
+            }
+          }
+        }
+      }
+    },
+
+    "designTokens": {
+      "type": "object",
+      "description": "Resolved design tokens for the starter kit. Built from brandColors + typographyPreferences + designStyle.",
+      "additionalProperties": false,
+      "required": ["colors", "typography"],
+      "properties": {
+        "colors": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["primary", "background", "text"],
+          "properties": {
+            "primary":    { "type": "string", "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$" },
+            "secondary":  { "type": "string", "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$" },
+            "accent":     { "type": "string", "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$" },
+            "background": { "type": "string", "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$" },
+            "text":       { "type": "string", "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$" },
+            "muted":      { "type": "string", "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$" },
+            "border":     { "type": "string", "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$" }
+          }
+        },
+        "typography": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["heading", "body"],
+          "properties": {
+            "heading": { "type": "string" },
+            "body":    { "type": "string" },
+            "mono":    { "type": "string" },
+            "scale":   { "type": "string", "enum": ["compact", "comfortable", "spacious"], "default": "comfortable" }
+          }
+        },
+        "spacing": {
+          "type": "array",
+          "description": "Spacing scale in rem, smallest to largest.",
+          "items": { "type": "number", "minimum": 0 }
+        },
+        "radii": {
+          "type": "object",
+          "additionalProperties": { "type": "string" }
+        },
+        "shadows": {
+          "type": "object",
+          "additionalProperties": { "type": "string" }
+        }
+      }
+    },
+
+    "featureFlags": {
+      "type": "object",
+      "description": "Map of requiredFeatures id → boolean. Drives what the scaffolded project wires on or off.",
+      "additionalProperties": { "type": "boolean" }
+    },
+
+    "qaChecklist": {
+      "type": "array",
+      "description": "QA items the site must pass before promotion. Categories match agents/qa-*.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "category", "item", "required"],
+        "properties": {
+          "id":       { "type": "string", "pattern": "^qa-[a-z0-9-]+$" },
+          "category": { "type": "string", "enum": ["a11y", "performance", "seo", "content", "links", "browser-compat", "mobile", "analytics", "legal"] },
+          "item":     { "type": "string" },
+          "required": { "type": "boolean", "default": true },
+          "threshold": { "type": "string", "description": "Optional pass-threshold expression, e.g. 'lighthouse-perf>=90'." }
+        }
+      }
+    },
+
+    "deploymentChecklist": {
+      "type": "array",
+      "description": "Gates the deployment phase enforces before promoting.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "item", "stage"],
+        "properties": {
+          "id":       { "type": "string", "pattern": "^deploy-[a-z0-9-]+$" },
+          "item":     { "type": "string" },
+          "required": { "type": "boolean", "default": true },
+          "stage":    { "type": "string", "enum": ["preview", "staging", "production"] }
+        }
+      }
+    },
+
+    "risks": {
+      "type": "array",
+      "description": "Known risks, ranked. Planner surfaces these at plan-review time.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "description", "severity"],
+        "properties": {
+          "id":          { "type": "string", "pattern": "^risk-[a-z0-9-]+$" },
+          "description": { "type": "string" },
+          "severity":    { "type": "string", "enum": ["low", "medium", "high"] },
+          "mitigation":  { "type": "string" },
+          "owner":       { "type": "string", "enum": ["client", "agency", "plugin", "unknown"], "default": "agency" }
+        }
+      }
+    },
+
+    "openQuestions": {
+      "type": "array",
+      "description": "Things the planner could not resolve from the brief. Each either blocks progression or can be answered later.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "question"],
+        "properties": {
+          "id":       { "type": "string", "pattern": "^q-[a-z0-9-]+$" },
+          "question": { "type": "string" },
+          "blocking": { "type": "boolean", "default": false },
+          "context":  { "type": "string", "description": "Why the planner is asking this; which field or decision is gated on it." },
+          "phase":    { "type": "string", "enum": ["intake", "planning", "starter", "build", "cms", "qa", "deployment"], "description": "Phase that is blocked by this question." }
+        }
+      }
+    }
+  },
+
+  "definitions": {
+    "sitemapNode": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title", "path"],
+      "properties": {
+        "title":    { "type": "string" },
+        "path":     { "type": "string" },
+        "children": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/sitemapNode" }
+        }
+      }
+    }
+  }
+}

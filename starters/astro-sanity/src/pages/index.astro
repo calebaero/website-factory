@@ -1,0 +1,114 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Hero from '../components/Hero.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import ServiceCard from '../components/ServiceCard.astro';
+import SectionBlock from '../components/SectionBlock.astro';
+import Testimonials from '../components/Testimonials.astro';
+import CTAButton from '../components/CTAButton.astro';
+import { getSite } from '../lib/site';
+import { fetchFromSanity } from '../lib/sanity';
+import { homePageQuery, servicesQuery, testimonialsQuery } from '../lib/queries';
+
+const site = await getSite();
+
+interface HomePage {
+  hero?: {
+    eyebrow?: string;
+    title?: string;
+    lead?: string;
+    image?: Parameters<typeof Hero>[0]['image'];
+    primaryCta?: { label: string; href: string; external?: boolean };
+    secondaryCta?: { label: string; href: string; external?: boolean };
+  };
+  sections?: Parameters<typeof SectionBlock>[0][];
+  featuredServices?: { _id: string; title: string; slug: string; summary: string; icon?: string }[];
+  showTestimonials?: boolean;
+  seo?: never;
+}
+
+const home = await fetchFromSanity<HomePage | null>(homePageQuery);
+
+const allServices = await fetchFromSanity<{ _id: string; title: string; slug: string; summary: string; icon?: string }[] | null>(servicesQuery);
+const fallbackServices = (allServices ?? []).slice(0, 3);
+const services = home?.featuredServices && home.featuredServices.length > 0 ? home.featuredServices : fallbackServices;
+
+const testimonials = home?.showTestimonials !== false
+  ? await fetchFromSanity<{ _id: string; quote: string; author: string; role?: string; org?: string; featured?: boolean; avatar?: never }[] | null>(testimonialsQuery)
+  : null;
+const featuredTestimonials = (testimonials ?? []).filter((t) => t.featured);
+---
+
+<BaseLayout
+  title={`${site.business.name}: ${site.business.tagline}`}
+  description={site.business.shortDescription}
+  ogType="website"
+  includeOrganization
+  seoOverrides={home?.seo ?? undefined}
+>
+  <Hero
+    eyebrow={home?.hero?.eyebrow ?? site.business.tagline}
+    title={home?.hero?.title ?? `${site.business.name} — ${site.business.tagline}`}
+    lead={home?.hero?.lead ?? site.business.shortDescription}
+    image={home?.hero?.image}
+    primaryCta={home?.hero?.primaryCta ?? site.cta.primary}
+    secondaryCta={home?.hero?.secondaryCta ?? site.cta.secondary}
+  />
+
+  {
+    home?.sections?.map((section) => (
+      <SectionBlock {...section} />
+    ))
+  }
+
+  {
+    services.length > 0 && (
+      <section class="mt-16 flex flex-col gap-10 md:mt-24">
+        <SectionHeading
+          eyebrow="How we help"
+          title="Services"
+          lead="Clear ways to work with us, each with a concrete scope and defined outcomes."
+        />
+
+        <ul role="list" class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {services.map((entry) => (
+            <li>
+              <ServiceCard title={entry.title} summary={entry.summary} href={`/services/${entry.slug}`} />
+            </li>
+          ))}
+        </ul>
+
+        <p>
+          <CTAButton href="/services" label="See all services" variant="ghost" />
+        </p>
+      </section>
+    )
+  }
+
+  {
+    featuredTestimonials.length > 0 && (
+      <section class="mt-20 md:mt-24">
+        <Testimonials
+          items={featuredTestimonials}
+          heading="What clients say"
+          lead="A sample of the kind of work — and the kind of working relationship — we aim to repeat."
+        />
+      </section>
+    )
+  }
+
+  <section class="mt-20 rounded-[var(--radius-xl)] bg-[color:var(--color-primary)] p-10 text-[color:var(--color-primary-contrast)] md:mt-24 md:p-16">
+    <div class="grid items-center gap-6 md:grid-cols-[1.4fr_1fr]">
+      <div>
+        <p class="text-sm font-semibold uppercase tracking-wide opacity-80">Ready when you are</p>
+        <h2 class="mt-3 text-3xl md:text-4xl">Let's see if we're a fit.</h2>
+        <p class="mt-4 max-w-xl text-base leading-relaxed opacity-90">
+          Tell us a little about your project and we'll come back with next steps within two business days.
+        </p>
+      </div>
+      <div class="flex md:justify-end">
+        <CTAButton href="/contact" label="Start a conversation" variant="accent" />
+      </div>
+    </div>
+  </section>
+</BaseLayout>

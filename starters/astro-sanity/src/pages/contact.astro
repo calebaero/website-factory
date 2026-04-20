@@ -1,0 +1,101 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
+import PageHeader from '../components/PageHeader.astro';
+import ContactForm from '../components/ContactForm.astro';
+import { getSite, formattedAddressFor } from '../lib/site';
+import { breadcrumbJsonLd } from '../lib/structured-data';
+
+const site = await getSite();
+
+const trail = [
+  { name: 'Home', href: '/' },
+  { name: 'Contact', href: '/contact' },
+];
+
+const hours = site.contact.hours ?? [];
+---
+
+<BaseLayout
+  title="Contact"
+  description={`Reach ${site.business.name}. Email, phone, or send a message through the form — we reply within two business days.`}
+  jsonLd={[breadcrumbJsonLd({ siteUrl: Astro.site ?? new URL('https://example.com'), trail })]}
+>
+  <Breadcrumb trail={trail} />
+
+  <PageHeader
+    eyebrow="Get in touch"
+    title={`Contact ${site.business.name}`}
+    lead="Tell us about your project — even a rough draft. We reply within two business days."
+  />
+
+  <div class="grid gap-12 md:grid-cols-[1fr_1.1fr]">
+    <aside class="flex flex-col gap-6">
+      <section>
+        <h2 class="text-xl font-semibold">Direct</h2>
+        <ul class="mt-4 space-y-2 text-base">
+          {
+            site.contact.email && (
+              <li>
+                Email:{' '}
+                <a href={`mailto:${site.contact.email}`} class="no-underline hover:underline">
+                  {site.contact.email}
+                </a>
+              </li>
+            )
+          }
+          {
+            site.contact.phone && (
+              <li>
+                Phone:{' '}
+                <a href={`tel:${site.contact.phone.replace(/\s+/g, '')}`} class="no-underline hover:underline">
+                  {site.contact.phone}
+                </a>
+              </li>
+            )
+          }
+        </ul>
+      </section>
+
+      <section>
+        <h2 class="text-xl font-semibold">Office</h2>
+        <address class="mt-4 not-italic text-base leading-relaxed text-[color:var(--color-muted)]">
+          {formattedAddressFor(site)}
+        </address>
+        {
+          site.contact.address.mapUrl && (
+            <a
+              href={site.contact.address.mapUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="mt-2 inline-block text-sm font-semibold text-[color:var(--color-primary)]"
+            >
+              Open in maps →
+            </a>
+          )
+        }
+      </section>
+
+      {
+        hours.length > 0 && (
+          <section>
+            <h2 class="text-xl font-semibold">Hours</h2>
+            <ul class="mt-4 space-y-1 text-base text-[color:var(--color-muted)]">
+              {hours.map((row) => (
+                <li>
+                  <span class="font-medium text-[color:var(--color-text)]">{row.days}</span>
+                  {row.closed ? ' — Closed' : row.open && row.close ? ` — ${row.open}–${row.close}` : ''}
+                  {row.note && <span class="block text-sm">{row.note}</span>}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )
+      }
+    </aside>
+
+    <div>
+      <ContactForm fallbackEmail={site.contact.email} />
+    </div>
+  </div>
+</BaseLayout>

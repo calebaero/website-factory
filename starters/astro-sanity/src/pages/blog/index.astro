@@ -1,0 +1,67 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import PostCard from '../../components/PostCard.astro';
+import { fetchFromSanity } from '../../lib/sanity';
+import { postsQuery } from '../../lib/queries';
+import { breadcrumbJsonLd } from '../../lib/structured-data';
+import type { SanityImageAsset } from '../../lib/images';
+
+interface PostSummary {
+  _id: string;
+  title: string;
+  slug: string;
+  excerpt?: string;
+  heroImage?: SanityImageAsset | null;
+  publishedAt: string;
+  tags?: string[];
+  featured?: boolean;
+  author?: { name?: string; slug?: string };
+}
+
+const posts = (await fetchFromSanity<PostSummary[] | null>(postsQuery)) ?? [];
+
+const trail = [
+  { name: 'Home', href: '/' },
+  { name: 'Blog', href: '/blog' },
+];
+---
+
+<BaseLayout
+  title="Blog"
+  description="Notes from the work — essays, case studies, and occasional updates on what we're building."
+  jsonLd={[breadcrumbJsonLd({ siteUrl: Astro.site ?? new URL('https://example.com'), trail })]}
+>
+  <Breadcrumb trail={trail} />
+
+  <PageHeader
+    eyebrow="Writing"
+    title="Blog"
+    lead="Notes from the work — essays, case studies, and occasional updates on what we're building."
+  />
+
+  {
+    posts.length > 0 ? (
+      <ul role="list" class="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
+        {posts.map((post) => (
+          <li>
+            <PostCard
+              title={post.title}
+              slug={post.slug}
+              excerpt={post.excerpt}
+              heroImage={post.heroImage}
+              publishedAt={post.publishedAt}
+              author={post.author}
+              tags={post.tags}
+            />
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <p class="text-lg text-[color:var(--color-muted)]">
+        Publish posts in Sanity Studio (document type: <strong>Blog post</strong>) to populate this page.
+      </p>
+    )
+  }
+</BaseLayout>

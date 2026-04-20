@@ -1,0 +1,29 @@
+[
+  {
+    "id": "t-001",
+    "quote": "[REPLACE_WITH_TESTIMONIAL_1]. They listened, asked the right questions, and delivered exactly what they said they would. We'd hire them again in a heartbeat.",
+    "author": "[REPLACE_WITH_AUTHOR_1]",
+    "role": "[REPLACE_WITH_ROLE_1]",
+    "org": "[REPLACE_WITH_ORG_1]",
+    "featured": true,
+    "order": 10
+  },
+  {
+    "id": "t-002",
+    "quote": "[REPLACE_WITH_TESTIMONIAL_2]. The weekly check-ins kept us aligned, the written updates were clear, and the final result has held up beautifully for over a year.",
+    "author": "[REPLACE_WITH_AUTHOR_2]",
+    "role": "[REPLACE_WITH_ROLE_2]",
+    "org": "[REPLACE_WITH_ORG_2]",
+    "featured": true,
+    "order": 20
+  },
+  {
+    "id": "t-003",
+    "quote": "[REPLACE_WITH_TESTIMONIAL_3]. What stood out was the honesty — when something wasn't the right fit, they said so. That kind of straightforwardness is rare.",
+    "author": "[REPLACE_WITH_AUTHOR_3]",
+    "role": "[REPLACE_WITH_ROLE_3]",
+    "org": "[REPLACE_WITH_ORG_3]",
+    "featured": false,
+    "order": 30
+  }
+]

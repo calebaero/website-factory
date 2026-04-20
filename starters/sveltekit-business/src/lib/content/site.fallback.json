@@ -1,0 +1,96 @@
+{
+  "business": {
+    "name": "[REPLACE_WITH_BUSINESS_NAME]",
+    "legalName": "[REPLACE_WITH_LEGAL_NAME]",
+    "tagline": "[REPLACE_WITH_TAGLINE]",
+    "shortDescription": "A short one-sentence description of the business, 120–160 characters, used for the site's default meta description.",
+    "foundingYear": 2020,
+    "logo": {
+      "light": "/logo-light.svg",
+      "dark": "/logo-dark.svg",
+      "alt": "[REPLACE_WITH_BUSINESS_NAME] logo"
+    }
+  },
+  "contact": {
+    "email": "[REPLACE_WITH_EMAIL]",
+    "phone": "[REPLACE_WITH_PHONE]",
+    "address": {
+      "street": "[REPLACE_WITH_STREET]",
+      "locality": "[REPLACE_WITH_CITY]",
+      "region": "[REPLACE_WITH_REGION]",
+      "postalCode": "[REPLACE_WITH_POSTAL]",
+      "country": "US"
+    },
+    "hours": [
+      { "days": "Mon–Fri", "open": "09:00", "close": "17:00" }
+    ]
+  },
+  "social": {
+    "instagram": "",
+    "facebook": "",
+    "linkedin": "",
+    "twitter": "",
+    "youtube": "",
+    "tiktok": ""
+  },
+  "serviceArea": {
+    "scope": "local",
+    "cities": ["[REPLACE_WITH_CITY]"],
+    "regions": ["[REPLACE_WITH_REGION]"]
+  },
+  "seo": {
+    "defaultTitleFormat": "{page} — {business}",
+    "homeTitleFormat": "{business}: {tagline}",
+    "defaultOgImage": "/og-image.svg",
+    "locale": "en_US",
+    "twitterHandle": ""
+  },
+  "nav": {
+    "primary": [
+      { "label": "Events",    "href": "/events"    },
+      { "label": "Listings",  "href": "/listings"  },
+      { "label": "About",     "href": "/about"     },
+      { "label": "Contact",   "href": "/contact"   }
+    ],
+    "footer": {
+      "columns": [
+        {
+          "heading": "Business",
+          "links": [
+            { "label": "About",   "href": "/about" },
+            { "label": "Contact", "href": "/contact" }
+          ]
+        },
+        {
+          "heading": "Programs",
+          "links": [
+            { "label": "Events",   "href": "/events" },
+            { "label": "Listings", "href": "/listings" }
+          ]
+        },
+        {
+          "heading": "Legal",
+          "links": [
+            { "label": "Privacy", "href": "/privacy" },
+            { "label": "Terms",   "href": "/terms" }
+          ]
+        }
+      ]
+    }
+  },
+  "cta": {
+    "primary":   { "label": "Get in touch", "href": "/contact" },
+    "secondary": { "label": "See events",   "href": "/events" }
+  },
+  "features": {
+    "events":    true,
+    "listings":  true,
+    "inquiries": true,
+    "auth":      false,
+    "payments":  false,
+    "gallery":   false,
+    "blog":      false,
+    "search":    false
+  },
+  "motionLevel": "subtle"
+}

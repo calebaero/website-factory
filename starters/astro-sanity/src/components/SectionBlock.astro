@@ -1,0 +1,190 @@
+---
+import CTAButton from './CTAButton.astro';
+import SectionHeading from './SectionHeading.astro';
+import SanityImage from './SanityImage.astro';
+import PortableText from './PortableText.astro';
+import type { SanityImageAsset } from '../lib/images';
+
+/**
+ * Dispatcher for `sectionBlock` documents. The `variant` field decides which
+ * layout is rendered. Adding a new variant requires:
+ *  - a matching entry in sanity/schemas/objects/sectionBlock.ts `variant` list
+ *  - a branch below
+ *  - a conditional `hidden` rule on any variant-specific fields
+ */
+export type SectionVariant =
+  | 'featureGrid'
+  | 'ctaBanner'
+  | 'quote'
+  | 'logos'
+  | 'mediaCopy'
+  | 'richText';
+
+export type SectionBackground = 'default' | 'surface' | 'primary' | 'accent';
+
+interface CtaLink {
+  label: string;
+  href: string;
+  external?: boolean;
+  variant?: 'primary' | 'accent' | 'ghost';
+}
+
+interface FeatureItem {
+  title: string;
+  description?: string;
+  icon?: string;
+  link?: { label: string; href: string; external?: boolean };
+}
+
+interface LogoItem {
+  image?: SanityImageAsset | null;
+  link?: string;
+}
+
+interface Props {
+  variant: SectionVariant;
+  eyebrow?: string;
+  heading?: string;
+  lead?: string;
+  background?: SectionBackground;
+  body?: unknown;
+  image?: SanityImageAsset | null;
+  features?: FeatureItem[];
+  quote?: string;
+  quoteAttribution?: string;
+  logos?: LogoItem[];
+  primaryCta?: CtaLink;
+}
+
+const {
+  variant,
+  eyebrow,
+  heading,
+  lead,
+  background = 'default',
+  body,
+  image,
+  features,
+  quote,
+  quoteAttribution,
+  logos,
+  primaryCta,
+} = Astro.props;
+
+const backgroundClass =
+  background === 'surface'
+    ? 'bg-[color:var(--color-surface)] text-[color:var(--color-text)]'
+    : background === 'primary'
+    ? 'bg-[color:var(--color-primary)] text-[color:var(--color-primary-contrast)]'
+    : background === 'accent'
+    ? 'bg-[color:var(--color-accent)] text-[color:var(--color-accent-contrast)]'
+    : 'bg-[color:var(--color-background)] text-[color:var(--color-text)]';
+
+const sectionClass = `py-16 md:py-20 ${backgroundClass}`;
+---
+
+<section class={sectionClass}>
+  <div class="container-page flex flex-col gap-10">
+    {heading && <SectionHeading eyebrow={eyebrow} title={heading} lead={lead} align={variant === 'ctaBanner' ? 'center' : 'start'} />}
+
+    {
+      variant === 'featureGrid' && features && features.length > 0 && (
+        <ul role="list" class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {features.map((f) => (
+            <li class="surface-card flex h-full flex-col gap-3">
+              {f.icon && <span aria-hidden="true" class="text-2xl text-[color:var(--color-accent)]">{f.icon}</span>}
+              <h3 class="text-lg font-semibold">{f.title}</h3>
+              {f.description && <p class="text-sm leading-relaxed text-[color:var(--color-muted)]">{f.description}</p>}
+              {f.link && (
+                <a
+                  href={f.link.href}
+                  class="mt-auto inline-flex items-center gap-1 text-sm font-semibold text-[color:var(--color-primary)] no-underline hover:underline"
+                  rel={f.link.external ? 'noopener noreferrer' : undefined}
+                  target={f.link.external ? '_blank' : undefined}
+                >
+                  {f.link.label}
+                  <span aria-hidden="true">→</span>
+                </a>
+              )}
+            </li>
+          ))}
+        </ul>
+      )
+    }
+
+    {
+      variant === 'ctaBanner' && primaryCta && (
+        <div class="flex justify-center">
+          <CTAButton
+            href={primaryCta.href}
+            label={primaryCta.label}
+            variant={primaryCta.variant ?? (background === 'accent' ? 'primary' : 'accent')}
+            external={primaryCta.external}
+          />
+        </div>
+      )
+    }
+
+    {
+      variant === 'quote' && quote && (
+        <blockquote class="mx-auto max-w-3xl text-center">
+          <p class="text-2xl font-semibold leading-snug md:text-3xl">“{quote}”</p>
+          {quoteAttribution && (
+            <footer class="mt-4 text-sm uppercase tracking-wide text-[color:var(--color-muted)]">
+              — {quoteAttribution}
+            </footer>
+          )}
+        </blockquote>
+      )
+    }
+
+    {
+      variant === 'logos' && logos && logos.length > 0 && (
+        <ul role="list" class="flex flex-wrap items-center justify-center gap-6 md:gap-10">
+          {logos.map((l) => (
+            <li class="opacity-80 transition-opacity hover:opacity-100">
+              {l.link ? (
+                <a href={l.link} rel="noopener noreferrer" target="_blank">
+                  <SanityImage image={l.image} width={180} height={60} class="h-10 w-auto object-contain" />
+                </a>
+              ) : (
+                <SanityImage image={l.image} width={180} height={60} class="h-10 w-auto object-contain" />
+              )}
+            </li>
+          ))}
+        </ul>
+      )
+    }
+
+    {
+      variant === 'mediaCopy' && (
+        <div class="grid items-center gap-10 md:grid-cols-2">
+          <div class="order-2 flex flex-col gap-4 md:order-1">
+            {body && <PortableText value={body} />}
+            {primaryCta && (
+              <div class="mt-2">
+                <CTAButton
+                  href={primaryCta.href}
+                  label={primaryCta.label}
+                  variant={primaryCta.variant ?? 'primary'}
+                  external={primaryCta.external}
+                />
+              </div>
+            )}
+          </div>
+          <div class="order-1 overflow-hidden rounded-[var(--radius-lg)] md:order-2">
+            <SanityImage image={image} width={900} height={720} aspectRatio="5 / 4" class="w-full object-cover" />
+          </div>
+        </div>
+      )
+    }
+
+    {
+      variant === 'richText' && body && (
+        <div class="container-narrow">
+          <PortableText value={body} />
+        </div>
+      )
+    }
+  </div>
+</section>

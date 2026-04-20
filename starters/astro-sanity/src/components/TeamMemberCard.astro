@@ -1,0 +1,40 @@
+---
+import SanityImage from './SanityImage.astro';
+import type { SanityImageAsset } from '../lib/images';
+
+interface Props {
+  name: string;
+  role?: string;
+  bio?: string;
+  photo?: SanityImageAsset | null;
+  slug?: string;
+}
+
+const { name, role, bio, photo, slug } = Astro.props;
+const href = slug ? `/team#${slug}` : undefined;
+---
+
+<article id={slug} class="surface-card flex flex-col items-start gap-4">
+  <div class="aspect-square w-24 overflow-hidden rounded-full border border-[color:var(--color-border)]">
+    <SanityImage
+      image={photo}
+      width={192}
+      height={192}
+      aspectRatio="1 / 1"
+      class="h-full w-full object-cover"
+    />
+  </div>
+  <div class="flex flex-col gap-1">
+    {
+      href ? (
+        <h3 class="text-lg font-semibold">
+          <a href={href} class="no-underline hover:underline">{name}</a>
+        </h3>
+      ) : (
+        <h3 class="text-lg font-semibold">{name}</h3>
+      )
+    }
+    {role && <p class="text-sm text-[color:var(--color-accent)] font-semibold uppercase tracking-wide">{role}</p>}
+  </div>
+  {bio && <p class="text-sm leading-relaxed text-[color:var(--color-muted)]">{bio}</p>}
+</article>

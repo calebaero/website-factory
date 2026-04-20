@@ -1,0 +1,82 @@
+---
+import CTAButton from './CTAButton.astro';
+import SanityImage from './SanityImage.astro';
+import type { SanityImageAsset } from '../lib/images';
+
+interface CtaLink {
+  label: string;
+  href: string;
+  external?: boolean;
+  variant?: 'primary' | 'accent' | 'ghost';
+}
+
+interface Props {
+  eyebrow?: string;
+  title: string;
+  lead: string;
+  image?: SanityImageAsset | null;
+  primaryCta?: CtaLink;
+  secondaryCta?: CtaLink;
+}
+
+const { eyebrow, title, lead, image, primaryCta, secondaryCta } = Astro.props;
+---
+
+<section class="relative overflow-hidden border-b border-[color:var(--color-border)] bg-[color:var(--color-surface)]">
+  <div class="container-page grid gap-10 py-16 md:grid-cols-[1.4fr_1fr] md:gap-16 md:py-24">
+    <div class="motion-rise flex flex-col justify-center gap-5">
+      {
+        eyebrow && (
+          <p class="text-sm font-semibold uppercase tracking-wide text-[color:var(--color-accent)]">
+            {eyebrow}
+          </p>
+        )
+      }
+      <h1 class="max-w-[18ch]">{title}</h1>
+      <p class="max-w-prose text-lg leading-relaxed text-[color:var(--color-muted)] md:text-xl">{lead}</p>
+      {
+        (primaryCta || secondaryCta) && (
+          <div class="mt-2 flex flex-wrap gap-3">
+            {primaryCta && (
+              <CTAButton
+                href={primaryCta.href}
+                label={primaryCta.label}
+                variant={primaryCta.variant ?? 'accent'}
+                external={primaryCta.external}
+              />
+            )}
+            {secondaryCta && (
+              <CTAButton
+                href={secondaryCta.href}
+                label={secondaryCta.label}
+                variant={secondaryCta.variant ?? 'ghost'}
+                external={secondaryCta.external}
+              />
+            )}
+          </div>
+        )
+      }
+    </div>
+
+    {
+      image && image.asset ? (
+        <div class="relative aspect-[4/3] overflow-hidden rounded-[var(--radius-xl)] border border-[color:var(--color-border)] md:aspect-auto">
+          <SanityImage
+            image={image}
+            width={900}
+            height={720}
+            priority
+            sizes="(min-width: 768px) 40vw, 100vw"
+            class="h-full w-full object-cover"
+          />
+        </div>
+      ) : (
+        <div aria-hidden="true" class="relative hidden items-center justify-center md:flex">
+          <div class="relative h-64 w-64 rounded-[var(--radius-xl)] bg-[color:var(--color-primary)] shadow-[var(--shadow-lg)]" />
+          <div class="absolute right-6 top-6 h-40 w-40 rounded-[var(--radius-xl)] bg-[color:var(--color-accent)] opacity-90 mix-blend-multiply" />
+          <div class="absolute bottom-8 left-6 h-32 w-32 rounded-[var(--radius-xl)] border border-[color:var(--color-border)] bg-[color:var(--color-background)]" />
+        </div>
+      )
+    }
+  </div>
+</section>

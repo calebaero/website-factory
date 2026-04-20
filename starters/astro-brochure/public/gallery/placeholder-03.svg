@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Gallery placeholder 3">
+  <defs>
+    <linearGradient id="g3" x1="0" x2="1" y1="1" y2="0">
+      <stop offset="0%" stop-color="#78350f"/>
+      <stop offset="100%" stop-color="#b45309"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#g3)"/>
+  <path d="M0 420 Q 150 300 320 340 T 640 320 T 800 360 L 800 600 L 0 600 Z" fill="#431407" opacity="0.8"/>
+  <circle cx="660" cy="150" r="60" fill="#fde68a"/>
+  <text x="40" y="560" font-family="system-ui,-apple-system,sans-serif" font-size="20" fill="#fef3c7" opacity="0.85">Gallery placeholder 03</text>
+</svg>

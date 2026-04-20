@@ -1,0 +1,34 @@
+[
+  {
+    "id": "g-001",
+    "caption": "[REPLACE_WITH_GALLERY_CAPTION_1]",
+    "alt": "[REPLACE_WITH_GALLERY_ALT_1] — describe the image content for screen readers and SEO",
+    "src": "/gallery/placeholder-01.svg",
+    "featured": true,
+    "order": 10
+  },
+  {
+    "id": "g-002",
+    "caption": "[REPLACE_WITH_GALLERY_CAPTION_2]",
+    "alt": "[REPLACE_WITH_GALLERY_ALT_2]",
+    "src": "/gallery/placeholder-02.svg",
+    "featured": true,
+    "order": 20
+  },
+  {
+    "id": "g-003",
+    "caption": "[REPLACE_WITH_GALLERY_CAPTION_3]",
+    "alt": "[REPLACE_WITH_GALLERY_ALT_3]",
+    "src": "/gallery/placeholder-03.svg",
+    "featured": false,
+    "order": 30
+  },
+  {
+    "id": "g-004",
+    "caption": "[REPLACE_WITH_GALLERY_CAPTION_4]",
+    "alt": "[REPLACE_WITH_GALLERY_ALT_4]",
+    "src": "/gallery/placeholder-04.svg",
+    "featured": false,
+    "order": 40
+  }
+]

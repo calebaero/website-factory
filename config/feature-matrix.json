@@ -1,0 +1,219 @@
+{
+  "$comment": "Maps every requiredFeatures enum from site-brief.schema.json to archetype support, implementation strategy, and archetype-forcing rules. Source of truth for feature/archetype decisions.",
+  "version": "1.0.0",
+  "legend": {
+    "support": {
+      "supported": "Fully supported on this archetype.",
+      "supported-with-caveat": "Supported, but with a limitation captured in notes.",
+      "unsupported": "Not supported — would force a different archetype."
+    }
+  },
+  "features": {
+    "contact-form": {
+      "description": "Static contact form that submits to an endpoint or email relay.",
+      "support": {
+        "brochure":          { "level": "supported",              "implementation": "form-action + serverless handler or 3rd-party (Formspree, Basin)" },
+        "editable_brochure": { "level": "supported",              "implementation": "same as brochure; recipients editable in Sanity" },
+        "app_lite":          { "level": "supported",              "implementation": "SvelteKit form action → Supabase table or email relay" }
+      },
+      "forcesArchetype": null,
+      "requires": []
+    },
+    "newsletter-signup": {
+      "description": "Email list signup — typically to Mailchimp/ConvertKit/Resend.",
+      "support": {
+        "brochure":          { "level": "supported",              "implementation": "external embed or API call from a form action" },
+        "editable_brochure": { "level": "supported",              "implementation": "external embed; provider key managed in env" },
+        "app_lite":          { "level": "supported",              "implementation": "form action with server-side API call" }
+      },
+      "forcesArchetype": null,
+      "requires": ["integrations.service in [mailchimp, convertkit, resend, other]"]
+    },
+    "blog": {
+      "description": "Ongoing post authoring surface.",
+      "support": {
+        "brochure":          { "level": "supported-with-caveat",  "implementation": "MDX/Markdown files in repo",  "caveat": "Authoring requires a developer. Use editable_brochure if the client writes posts." },
+        "editable_brochure": { "level": "supported",              "implementation": "Sanity 'post' document type with portable text" },
+        "app_lite":          { "level": "supported",              "implementation": "Sanity (preferred) or Supabase table" }
+      },
+      "forcesArchetype": null,
+      "requires": []
+    },
+    "events-calendar": {
+      "description": "Date-indexed event listings with show pages.",
+      "support": {
+        "brochure":          { "level": "unsupported", "reason": "Events that change weekly cannot live in Markdown without constant developer work." },
+        "editable_brochure": { "level": "supported",              "implementation": "Sanity 'event' document type; static rebuilds per change" },
+        "app_lite":          { "level": "supported",              "implementation": "Supabase table or Sanity; live updates possible" }
+      },
+      "forcesArchetype": "editable_brochure",
+      "requires": []
+    },
+    "gallery": {
+      "description": "Image gallery with lightbox.",
+      "support": {
+        "brochure":          { "level": "supported",              "implementation": "Images under public/; Astro Image component" },
+        "editable_brochure": { "level": "supported",              "implementation": "Sanity image fields with hotspot + CDN" },
+        "app_lite":          { "level": "supported",              "implementation": "Supabase Storage or Sanity" }
+      },
+      "forcesArchetype": null,
+      "requires": []
+    },
+    "booking": {
+      "description": "On-site booking with availability + confirmation.",
+      "support": {
+        "brochure":          { "level": "unsupported", "reason": "Needs persisted availability state." },
+        "editable_brochure": { "level": "unsupported", "reason": "CMS alone cannot handle booking state." },
+        "app_lite":          { "level": "supported",              "implementation": "Supabase tables + form actions; optional Stripe deposit" }
+      },
+      "forcesArchetype": "app_lite",
+      "requires": ["data", "optional: payment"]
+    },
+    "ticketing": {
+      "description": "Ticket purchase flow.",
+      "support": {
+        "brochure":          { "level": "supported-with-caveat",  "implementation": "External deep-link only (DICE, Eventbrite)", "caveat": "No on-site purchase. If the client wants embedded checkout, use app_lite." },
+        "editable_brochure": { "level": "supported-with-caveat",  "implementation": "External deep-link from Sanity event doc",    "caveat": "Same — no on-site purchase." },
+        "app_lite":          { "level": "supported",              "implementation": "Stripe Checkout (requires payment extension) or deep-link" }
+      },
+      "forcesArchetype": null,
+      "requires": []
+    },
+    "listings": {
+      "description": "Browsable catalog of items (real-estate, products, directory).",
+      "support": {
+        "brochure":          { "level": "unsupported", "reason": "Catalogs need a data source; Markdown does not scale." },
+        "editable_brochure": { "level": "supported-with-caveat",  "implementation": "Sanity 'listing' document type",                "caveat": "Hand-curated only. Feed-driven listings (MLS/IDX, scraper, API) must be app_lite." },
+        "app_lite":          { "level": "supported",              "implementation": "Supabase table + scheduled ingester or live API" }
+      },
+      "forcesArchetype": null,
+      "requires": []
+    },
+    "search": {
+      "description": "Site search across content.",
+      "support": {
+        "brochure":          { "level": "supported-with-caveat",  "implementation": "Pagefind (static index)",                        "caveat": "Index rebuilds at build time; no freshness beyond last deploy." },
+        "editable_brochure": { "level": "supported",              "implementation": "Pagefind or Sanity-powered" },
+        "app_lite":          { "level": "supported",              "implementation": "Postgres full-text search via Supabase" }
+      },
+      "forcesArchetype": null,
+      "requires": []
+    },
+    "map": {
+      "description": "Interactive map (single pin or multiple).",
+      "support": {
+        "brochure":          { "level": "supported",              "implementation": "Google Maps embed or Mapbox static tiles" },
+        "editable_brochure": { "level": "supported",              "implementation": "Same; coordinates editable in Sanity 'geopoint'" },
+        "app_lite":          { "level": "supported",              "implementation": "Same; coordinates from Supabase" }
+      },
+      "forcesArchetype": null,
+      "requires": []
+    },
+    "members-login": {
+      "description": "Visitor-facing authentication (accounts, member gates).",
+      "support": {
+        "brochure":          { "level": "unsupported", "reason": "No auth primitives." },
+        "editable_brochure": { "level": "unsupported", "reason": "Sanity auth is for editors only, not visitors." },
+        "app_lite":          { "level": "supported",              "implementation": "Supabase Auth + RLS" }
+      },
+      "forcesArchetype": "app_lite",
+      "requires": ["auth"]
+    },
+    "e-commerce": {
+      "description": "On-site product purchase.",
+      "support": {
+        "brochure":          { "level": "unsupported", "reason": "No payment infra." },
+        "editable_brochure": { "level": "unsupported", "reason": "No payment infra." },
+        "app_lite":          { "level": "supported",              "implementation": "Stripe extension point + Supabase order table" }
+      },
+      "forcesArchetype": "app_lite",
+      "requires": ["data", "payment"]
+    },
+    "donations": {
+      "description": "On-site donations (one-time or recurring).",
+      "support": {
+        "brochure":          { "level": "supported-with-caveat",  "implementation": "External link to donate flow (Stripe/PayPal hosted)", "caveat": "No on-site donation form." },
+        "editable_brochure": { "level": "supported-with-caveat",  "implementation": "External link managed in Sanity",                       "caveat": "Same — external only." },
+        "app_lite":          { "level": "supported",              "implementation": "Stripe extension point + Supabase donation log" }
+      },
+      "forcesArchetype": null,
+      "requires": []
+    },
+    "press-kit": {
+      "description": "Downloadable press assets + boilerplate copy.",
+      "support": {
+        "brochure":          { "level": "supported",              "implementation": "Static files under public/press-kit/" },
+        "editable_brochure": { "level": "supported",              "implementation": "Sanity 'pressKit' singleton with file fields" },
+        "app_lite":          { "level": "supported",              "implementation": "Sanity or Supabase Storage" }
+      },
+      "forcesArchetype": null,
+      "requires": []
+    },
+    "media-player": {
+      "description": "Inline audio/video playback (clips, previews).",
+      "support": {
+        "brochure":          { "level": "supported",              "implementation": "Native <audio>/<video> or YouTube/Spotify embeds" },
+        "editable_brochure": { "level": "supported",              "implementation": "Same; URL fields in Sanity" },
+        "app_lite":          { "level": "supported",              "implementation": "Same; URL fields in Supabase" }
+      },
+      "forcesArchetype": null,
+      "requires": []
+    },
+    "testimonials": {
+      "description": "Client/customer quotes with attribution.",
+      "support": {
+        "brochure":          { "level": "supported",              "implementation": "Local data file" },
+        "editable_brochure": { "level": "supported",              "implementation": "Sanity 'testimonial' document type" },
+        "app_lite":          { "level": "supported",              "implementation": "Sanity or Supabase table" }
+      },
+      "forcesArchetype": null,
+      "requires": []
+    },
+    "faq": {
+      "description": "Frequently-asked-questions section.",
+      "support": {
+        "brochure":          { "level": "supported",              "implementation": "MDX or JSON file" },
+        "editable_brochure": { "level": "supported",              "implementation": "Sanity 'faq' document type" },
+        "app_lite":          { "level": "supported",              "implementation": "Sanity or Supabase table" }
+      },
+      "forcesArchetype": null,
+      "requires": []
+    },
+    "multi-language": {
+      "description": "Multiple site languages with routed locales.",
+      "support": {
+        "brochure":          { "level": "supported-with-caveat",  "implementation": "Astro i18n at build time",                "caveat": "Translations live in files; requires developer for updates." },
+        "editable_brochure": { "level": "supported",              "implementation": "Astro i18n + Sanity locale fields" },
+        "app_lite":          { "level": "supported",              "implementation": "SvelteKit paraglide/i18n" }
+      },
+      "forcesArchetype": null,
+      "requires": []
+    },
+    "analytics": {
+      "description": "Web analytics (page views, events).",
+      "support": {
+        "brochure":          { "level": "supported",              "implementation": "Plausible, Fathom, GA4, or Vercel Analytics" },
+        "editable_brochure": { "level": "supported",              "implementation": "Same" },
+        "app_lite":          { "level": "supported",              "implementation": "Same + server-side event logging if needed" }
+      },
+      "forcesArchetype": null,
+      "requires": []
+    },
+    "chat-widget": {
+      "description": "Third-party chat widget embed (Intercom, Crisp, etc.).",
+      "support": {
+        "brochure":          { "level": "supported",              "implementation": "Script tag embed" },
+        "editable_brochure": { "level": "supported",              "implementation": "Same; toggleable from Sanity settings singleton" },
+        "app_lite":          { "level": "supported",              "implementation": "Same" }
+      },
+      "forcesArchetype": null,
+      "requires": []
+    }
+  },
+  "forcingRules": [
+    { "feature": "members-login", "archetype": "app_lite" },
+    { "feature": "e-commerce",    "archetype": "app_lite" },
+    { "feature": "booking",       "archetype": "app_lite" },
+    { "feature": "events-calendar", "archetype": "editable_brochure", "note": "Escalates to app_lite only if combined with another app_lite-forcing feature." }
+  ]
+}

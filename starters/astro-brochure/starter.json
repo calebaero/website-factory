@@ -1,0 +1,91 @@
+{
+  "$schema": "../../schemas/starter-manifest.schema.json",
+  "id": "astro-brochure",
+  "displayName": "Astro Brochure",
+  "archetype": "brochure",
+  "version": "0.1.0",
+  "summary": "Static-first small-business website: Astro v6 + TypeScript + Tailwind v4. Local content via Astro content collections, no CMS, no database, no auth.",
+  "stack": {
+    "framework": "astro",
+    "frameworkMajor": 6,
+    "language": "typescript",
+    "styling": "tailwind",
+    "stylingMajor": 4,
+    "packageManager": "pnpm",
+    "nodeVersion": "22.x"
+  },
+  "commands": {
+    "install": "pnpm install",
+    "dev": "pnpm dev",
+    "build": "pnpm build",
+    "preview": "pnpm preview",
+    "check": "pnpm check"
+  },
+  "envVars": {
+    "required": [],
+    "public": [
+      { "name": "PUBLIC_SITE_URL", "purpose": "Canonical site URL (production)" }
+    ],
+    "optional": [
+      { "name": "PUBLIC_CONTACT_ENDPOINT", "purpose": "External form endpoint (Formspree, Getform, Netlify, self-hosted)" },
+      { "name": "PUBLIC_ANALYTICS_SRC", "purpose": "Privacy-first analytics script URL (Plausible/Fathom/Umami)" },
+      { "name": "PUBLIC_ANALYTICS_SITE_ID", "purpose": "Analytics site ID" }
+    ]
+  },
+  "customizationContract": {
+    "siteProfile": "src/content/site.json",
+    "navConfig": "src/content/site.json#nav",
+    "pages": "src/content/pages/*.mdx",
+    "services": "src/content/services/*.mdx",
+    "faqs": "src/content/faqs/default-faqs.json",
+    "gallery": "src/content/gallery/",
+    "designTokens": "src/styles/tokens.css",
+    "motionLevel": "src/content/site.json#motionLevel",
+    "seoDefaults": "src/content/site.json#seo",
+    "legalPages": {
+      "privacy": "src/content/pages/privacy.mdx",
+      "terms": "src/content/pages/terms.mdx"
+    },
+    "replaceTokens": [
+      "[REPLACE_WITH_BUSINESS_NAME]",
+      "[REPLACE_WITH_TAGLINE]",
+      "[REPLACE_WITH_CITY]",
+      "[REPLACE_WITH_REGION]",
+      "[REPLACE_WITH_EMAIL]",
+      "[REPLACE_WITH_PHONE]",
+      "[REPLACE_WITH_STREET]",
+      "[REPLACE_WITH_POSTAL]"
+    ]
+  },
+  "features": {
+    "supported": [
+      "contact-form",
+      "newsletter-signup",
+      "blog",
+      "gallery",
+      "map",
+      "press-kit",
+      "media-player",
+      "testimonials",
+      "faq",
+      "multi-language",
+      "analytics",
+      "chat-widget"
+    ],
+    "disallowed": [
+      "events-calendar",
+      "booking",
+      "ticketing",
+      "listings",
+      "search",
+      "members-login",
+      "e-commerce",
+      "donations"
+    ]
+  },
+  "hosting": {
+    "default": "vercel",
+    "alsoSupported": ["netlify", "cloudflare-pages"],
+    "staticOnly": true
+  }
+}

@@ -1,0 +1,44 @@
+[
+  {
+    "id": "how-do-i-start",
+    "question": "How do I start a project with [REPLACE_WITH_BUSINESS_NAME]?",
+    "answer": "Use the contact form or email us directly. Most projects start with a 60-minute consultation so we can understand your goals and constraints before recommending a path forward.",
+    "order": 10,
+    "tag": "process"
+  },
+  {
+    "id": "how-much",
+    "question": "How much does a typical project cost?",
+    "answer": "It depends on scope. Consultations are [REPLACE_WITH_CONSULTATION_FEE] or free, discovery engagements usually land in the [REPLACE_WITH_DISCOVERY_RANGE] range, and full implementations are quoted against a signed-off plan. We never send a surprise invoice.",
+    "order": 20,
+    "tag": "pricing"
+  },
+  {
+    "id": "how-long",
+    "question": "How long will my project take?",
+    "answer": "Most engagements run between six and sixteen weeks from kickoff to handoff. We'll give you a realistic estimate after discovery — not before. Rushed estimates create the worst kind of surprises.",
+    "order": 30,
+    "tag": "timeline"
+  },
+  {
+    "id": "remote-or-onsite",
+    "question": "Do you work remotely or on-site?",
+    "answer": "Both. Most day-to-day collaboration happens remotely over scheduled calls and shared documents. We visit on-site for kickoff, key milestones, or when the work requires it.",
+    "order": 40,
+    "tag": "logistics"
+  },
+  {
+    "id": "service-area",
+    "question": "What areas do you serve?",
+    "answer": "We're based in [REPLACE_WITH_CITY], [REPLACE_WITH_REGION], and most of our clients are within a few hours' reach. We take remote engagements outside that radius when the fit is right.",
+    "order": 50,
+    "tag": "logistics"
+  },
+  {
+    "id": "what-if-not-a-fit",
+    "question": "What if we're not the right fit?",
+    "answer": "We'll tell you. We'd rather refer you to someone better suited than take a project we shouldn't. A good fit is worth waiting for.",
+    "order": 60,
+    "tag": "process"
+  }
+]

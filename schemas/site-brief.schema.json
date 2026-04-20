@@ -1,0 +1,503 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://website-factory.dev/schemas/site-brief.schema.json",
+  "title": "Site Brief",
+  "description": "Canonical intake artifact for the website-factory plugin. Captures everything needed to draft a site plan. Per-client; never stored as plugin userConfig.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "briefVersion",
+    "businessName",
+    "businessDescription",
+    "targetAudience",
+    "websiteGoal",
+    "pagesRequired",
+    "designStyle",
+    "toneOfVoice",
+    "technologyStackPreference",
+    "hostingPlatform",
+    "publishMode"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "Optional reference to the JSON Schema URI."
+    },
+    "briefVersion": {
+      "type": "string",
+      "description": "Semver version of the site-brief contract this document was authored against. Current: 1.0.0.",
+      "pattern": "^\\d+\\.\\d+\\.\\d+(-[\\w.]+)?$",
+      "default": "1.0.0"
+    },
+    "clientSlug": {
+      "type": "string",
+      "description": "Short kebab-case identifier for this client engagement. If omitted, the planner derives one from businessName.",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "maxLength": 64
+    },
+    "createdAt": {
+      "type": "string",
+      "description": "ISO-8601 date or date-time when the brief was first captured.",
+      "format": "date-time"
+    },
+
+    "businessName": {
+      "type": "string",
+      "description": "Official/public name of the business.",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "businessDescription": {
+      "type": "string",
+      "description": "1–3 sentence description of what the business does.",
+      "minLength": 10,
+      "maxLength": 1000
+    },
+    "targetAudience": {
+      "type": "string",
+      "description": "Who the site is for. Short paragraph or bullet-style list; plugin does not parse this.",
+      "minLength": 3,
+      "maxLength": 1000
+    },
+    "websiteGoal": {
+      "type": "string",
+      "description": "The single most important outcome the site must drive (e.g. 'fill the room on weekends', 'generate seller leads in the tri-city area').",
+      "minLength": 3,
+      "maxLength": 500
+    },
+
+    "pagesRequired": {
+      "type": "array",
+      "description": "Pages the site must ship with. Each item is a page stub; the planner expands it into routes and sections.",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["slug", "title"],
+        "properties": {
+          "slug": {
+            "type": "string",
+            "description": "Kebab-case URL segment. 'home' for the index page.",
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+          },
+          "title": {
+            "type": "string",
+            "description": "Human-readable page title."
+          },
+          "purpose": {
+            "type": "string",
+            "description": "What this page is for, in the client's words."
+          },
+          "priority": {
+            "type": "string",
+            "enum": ["must-have", "should-have", "nice-to-have"],
+            "default": "must-have"
+          }
+        }
+      }
+    },
+    "contentSectionsPerPage": {
+      "type": "object",
+      "description": "Map of page slug → ordered list of section identifiers the client expects on that page. Section ids are free-form (e.g. 'hero', 'featured-shows', 'newsletter').",
+      "additionalProperties": {
+        "type": "array",
+        "items": { "type": "string", "minLength": 1 }
+      }
+    },
+
+    "brandColors": {
+      "type": "object",
+      "description": "Client-supplied color tokens. All hex values; plugin fills gaps with sensible neutrals if omitted.",
+      "additionalProperties": false,
+      "properties": {
+        "primary":    { "type": "string", "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$" },
+        "secondary":  { "type": "string", "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$" },
+        "accent":     { "type": "string", "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$" },
+        "background": { "type": "string", "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$" },
+        "text":       { "type": "string", "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$" },
+        "neutrals": {
+          "type": "array",
+          "items": { "type": "string", "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$" },
+          "maxItems": 8
+        },
+        "notes": { "type": "string", "maxLength": 500 }
+      }
+    },
+    "typographyPreferences": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "heading":  { "type": "string", "description": "Display/heading font family or description." },
+        "body":     { "type": "string", "description": "Body/paragraph font family or description." },
+        "mono":     { "type": "string", "description": "Monospace font family (for code, tickers, timestamps)." },
+        "scale":    { "type": "string", "enum": ["compact", "comfortable", "spacious"], "default": "comfortable" },
+        "notes":    { "type": "string", "maxLength": 500 }
+      }
+    },
+    "designStyle": {
+      "type": "string",
+      "description": "Visual register the site should sit in. Planner maps this to a design token set.",
+      "enum": [
+        "minimalist",
+        "editorial",
+        "brutalist",
+        "playful",
+        "corporate",
+        "luxury",
+        "handcrafted",
+        "tech-futurist",
+        "warm-organic",
+        "vintage",
+        "other"
+      ]
+    },
+    "toneOfVoice": {
+      "type": "string",
+      "description": "How the copy should sound. Drives copy skills and placeholder text.",
+      "enum": [
+        "professional",
+        "friendly",
+        "authoritative",
+        "playful",
+        "warm",
+        "bold",
+        "quiet",
+        "technical",
+        "irreverent",
+        "other"
+      ]
+    },
+
+    "imagesLogoAvailability": {
+      "type": "object",
+      "description": "What brand assets the client already has vs. what the plugin will need to source, generate, or request.",
+      "additionalProperties": false,
+      "required": ["logo", "images"],
+      "properties": {
+        "logo": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["status"],
+          "properties": {
+            "status": {
+              "type": "string",
+              "enum": ["provided", "needs-creation", "needs-cleanup", "existing-online"]
+            },
+            "source": { "type": "string", "description": "Filename, URL, or place the plugin can retrieve the logo." },
+            "formats": {
+              "type": "array",
+              "items": { "type": "string", "enum": ["svg", "png", "jpg", "webp", "pdf", "eps", "ai"] }
+            },
+            "notes": { "type": "string", "maxLength": 500 }
+          }
+        },
+        "images": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["status"],
+          "properties": {
+            "status": {
+              "type": "string",
+              "enum": ["provided", "partial", "needs-stock", "needs-shoot", "ai-generated"]
+            },
+            "source": { "type": "string", "description": "Where the plugin can find or retrieve images (folder, DAM URL, Google Drive, etc.)." },
+            "count": { "type": "integer", "minimum": 0, "description": "Approximate number of usable images available." },
+            "notes": { "type": "string", "maxLength": 500 }
+          }
+        },
+        "brandGuidelinesUrl": { "type": "string", "format": "uri" }
+      }
+    },
+
+    "requiredFeatures": {
+      "type": "array",
+      "description": "Functional features the site must ship with. Planner turns each into a feature flag and tasks.",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": [
+          "contact-form",
+          "newsletter-signup",
+          "blog",
+          "events-calendar",
+          "gallery",
+          "booking",
+          "ticketing",
+          "listings",
+          "search",
+          "map",
+          "members-login",
+          "e-commerce",
+          "donations",
+          "press-kit",
+          "media-player",
+          "testimonials",
+          "faq",
+          "multi-language",
+          "analytics",
+          "chat-widget"
+        ]
+      }
+    },
+
+    "technologyStackPreference": {
+      "type": "string",
+      "description": "Client/agency preference for the frontend stack. 'no-preference' means the planner decides.",
+      "enum": [
+        "no-preference",
+        "nextjs",
+        "astro",
+        "sveltekit",
+        "nuxt",
+        "remix",
+        "hugo",
+        "eleventy",
+        "wordpress",
+        "webflow",
+        "squarespace",
+        "other"
+      ],
+      "default": "no-preference"
+    },
+    "hostingPlatform": {
+      "type": "string",
+      "description": "Where the site will run. 'no-preference' means the planner picks (usually the agency default).",
+      "enum": [
+        "no-preference",
+        "vercel",
+        "netlify",
+        "cloudflare",
+        "aws-amplify",
+        "github-pages",
+        "self-hosted",
+        "wordpress-host",
+        "other"
+      ],
+      "default": "no-preference"
+    },
+
+    "animationLevel": {
+      "type": "string",
+      "description": "How much motion the site should have.",
+      "enum": ["none", "subtle", "moderate", "expressive"],
+      "default": "subtle"
+    },
+    "interactiveElements": {
+      "type": "array",
+      "description": "Specific interactive/motion behaviors the client has asked for.",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": [
+          "hover-effects",
+          "scroll-animations",
+          "parallax",
+          "video-backgrounds",
+          "audio-players",
+          "map-interaction",
+          "carousels",
+          "lightbox",
+          "filter-ui",
+          "3d",
+          "sticky-nav",
+          "dark-mode-toggle"
+        ]
+      }
+    },
+
+    "primaryCTA": {
+      "type": "object",
+      "description": "The single most important call-to-action the site should drive.",
+      "additionalProperties": false,
+      "required": ["label", "kind"],
+      "properties": {
+        "label": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "contact",
+            "book",
+            "buy-tickets",
+            "call",
+            "directions",
+            "subscribe",
+            "rsvp",
+            "browse-listings",
+            "request-quote",
+            "donate",
+            "other"
+          ]
+        },
+        "target": { "type": "string", "description": "Internal route, external URL, tel:, mailto:, or anchor." }
+      }
+    },
+    "serviceArea": {
+      "type": "object",
+      "description": "Where the business operates. Drives local SEO, maps, and region-specific content.",
+      "additionalProperties": false,
+      "required": ["scope"],
+      "properties": {
+        "scope": {
+          "type": "string",
+          "enum": ["local", "regional", "national", "international", "online-only"]
+        },
+        "regions": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Free-form region names (cities, counties, states, countries)."
+        },
+        "notes": { "type": "string", "maxLength": 500 }
+      }
+    },
+    "seoKeywords": {
+      "type": "array",
+      "description": "Target keywords/phrases. Ordered from most to least important.",
+      "items": { "type": "string", "minLength": 1, "maxLength": 80 },
+      "maxItems": 50
+    },
+    "legalPages": {
+      "type": "array",
+      "description": "Required legal / compliance pages.",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": [
+          "privacy-policy",
+          "terms-of-service",
+          "cookie-policy",
+          "accessibility-statement",
+          "dmca",
+          "code-of-conduct",
+          "ada-compliance"
+        ]
+      }
+    },
+    "integrations": {
+      "type": "array",
+      "description": "Third-party services the site must talk to.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["service", "purpose"],
+        "properties": {
+          "service": { "type": "string", "description": "Service name, e.g. 'google-maps', 'stripe', 'mailchimp', 'ticketmaster', 'spotify', 'mls-idx'." },
+          "purpose": { "type": "string", "description": "Why the site needs this integration." },
+          "credentialsOwner": {
+            "type": "string",
+            "enum": ["client", "agency", "unknown"],
+            "default": "unknown"
+          },
+          "notes": { "type": "string", "maxLength": 500 }
+        }
+      }
+    },
+    "cmsPreference": {
+      "type": "string",
+      "description": "Client/agency preference for the CMS. 'none' means content lives in code/markdown.",
+      "enum": [
+        "none",
+        "sanity",
+        "contentful",
+        "payload",
+        "wordpress-headless",
+        "strapi",
+        "markdown-files",
+        "notion",
+        "airtable",
+        "directus",
+        "other"
+      ],
+      "default": "none"
+    },
+    "contentSource": {
+      "type": "string",
+      "description": "Who produces the written content.",
+      "enum": [
+        "client-provided",
+        "ai-drafted",
+        "copywriter",
+        "migrated-from-existing",
+        "mixed"
+      ],
+      "default": "client-provided"
+    },
+    "dataComplexity": {
+      "type": "string",
+      "description": "Rough size and relational complexity of the content the site shows.",
+      "enum": [
+        "static",
+        "small-list",
+        "medium-catalog",
+        "large-catalog",
+        "relational",
+        "user-generated"
+      ],
+      "default": "static"
+    },
+    "ticketingNeeds": {
+      "type": "object",
+      "description": "Ticketing integration details. enabled=false means the site does not sell tickets.",
+      "additionalProperties": false,
+      "required": ["enabled"],
+      "properties": {
+        "enabled": { "type": "boolean", "default": false },
+        "platform": {
+          "type": "string",
+          "enum": [
+            "none",
+            "eventbrite",
+            "dice",
+            "ticketmaster",
+            "seetickets",
+            "squarespace-commerce",
+            "shopify",
+            "custom",
+            "other"
+          ],
+          "default": "none"
+        },
+        "modelsLink": { "type": "string", "description": "How tickets are linked — 'deep-link', 'embed', 'api', 'manual-url'." },
+        "notes": { "type": "string", "maxLength": 500 }
+      }
+    },
+    "listingNeeds": {
+      "type": "object",
+      "description": "Listing/catalog integration details (real-estate, events, products, directory).",
+      "additionalProperties": false,
+      "required": ["enabled"],
+      "properties": {
+        "enabled": { "type": "boolean", "default": false },
+        "kind": {
+          "type": "string",
+          "enum": ["real-estate", "events", "venues", "products", "services", "directory", "other"]
+        },
+        "source": {
+          "type": "string",
+          "enum": ["mls-idx", "manual-cms", "api", "csv-import", "scraper", "other"]
+        },
+        "estimatedCount": { "type": "integer", "minimum": 0 },
+        "updateFrequency": {
+          "type": "string",
+          "enum": ["real-time", "hourly", "daily", "weekly", "manual"]
+        },
+        "notes": { "type": "string", "maxLength": 500 }
+      }
+    },
+    "previewOnly": {
+      "type": "boolean",
+      "description": "If true, deployment phase only publishes a preview URL — no staging or production promotion.",
+      "default": false
+    },
+    "publishMode": {
+      "type": "string",
+      "description": "Per-brief override of the agency-wide default_publish_mode. Deployment phase reads this.",
+      "enum": ["preview", "staging", "production"],
+      "default": "preview"
+    },
+    "notes": {
+      "type": "string",
+      "description": "Freeform notes the planner should read. Not parsed.",
+      "maxLength": 4000
+    }
+  }
+}

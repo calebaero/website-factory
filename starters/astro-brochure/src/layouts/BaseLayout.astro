@@ -1,0 +1,110 @@
+---
+import '../styles/global.css';
+import SEO from '../components/SEO.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { buildSeo, type PageSeo } from '../lib/seo';
+import { site } from '../lib/site';
+import { effectiveMotionLevel } from '../lib/motion';
+import { organizationJsonLd } from '../lib/structured-data';
+
+interface Props {
+  title?: string;
+  description?: string;
+  ogImage?: string;
+  ogType?: PageSeo['ogType'];
+  robots?: PageSeo['robots'];
+  /** When true, omits the sticky header (e.g. on the 404 page). */
+  bare?: boolean;
+  /** When true, includes Organization / LocalBusiness JSON-LD. Home page only. */
+  includeOrganization?: boolean;
+  /** Additional JSON-LD blocks to render in <head>. */
+  jsonLd?: (Record<string, unknown> | null | undefined)[];
+}
+
+const {
+  title,
+  description,
+  ogImage,
+  ogType,
+  robots,
+  bare = false,
+  includeOrganization = false,
+  jsonLd = [],
+} = Astro.props;
+
+const seo = buildSeo({
+  siteUrl: Astro.site ?? new URL('https://example.com'),
+  pathname: Astro.url.pathname,
+  title,
+  description,
+  ogImage,
+  ogType,
+  robots,
+});
+
+const motion = effectiveMotionLevel();
+
+const structured: Array<Record<string, unknown> | null | undefined> = [
+  includeOrganization ? organizationJsonLd({ siteUrl: Astro.site ?? new URL('https://example.com') }) : null,
+  ...jsonLd,
+].filter(Boolean) as Array<Record<string, unknown>>;
+
+const analyticsSrc = import.meta.env.PUBLIC_ANALYTICS_SRC as string | undefined;
+const analyticsSiteId = import.meta.env.PUBLIC_ANALYTICS_SITE_ID as string | undefined;
+---
+
+<!doctype html>
+<html lang="en" data-motion={motion}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <meta name="generator" content={Astro.generator} />
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/favicon.svg" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta name="theme-color" content="#ffffff" />
+
+    <SEO seo={seo} />
+
+    {
+      structured.map((block) => (
+        <script type="application/ld+json" set:html={JSON.stringify(block)} />
+      ))
+    }
+
+    {
+      analyticsSrc && analyticsSiteId && (
+        <script
+          is:inline
+          defer
+          src={analyticsSrc}
+          data-site={analyticsSiteId}
+        />
+      )
+    }
+  </head>
+  <body class="font-sans">
+    <a href="#main" class="skip-link">Skip to main content</a>
+    {!bare && <Header current={Astro.url.pathname} />}
+    <main id="main" class="container-page py-12 md:py-16 motion-fade-in">
+      <slot />
+    </main>
+    {!bare && <Footer />}
+  </body>
+</html>
+
+<style>
+  /* Keep the header and footer outside of container-page padding so they span full width. */
+  :global(header),
+  :global(footer) {
+    grid-column: 1 / -1;
+  }
+</style>
+<script>
+  // Announce the site's motion level to any component that wants to opt out.
+  const level = document.documentElement.getAttribute('data-motion');
+  if (level) document.documentElement.style.setProperty('--js-motion-level', level);
+</script>

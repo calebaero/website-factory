@@ -1,0 +1,17 @@
+#!/usr/bin/env node
+// Thin wrapper around scripts/validate-brief.mjs so skills and hooks can invoke
+// the validator without hard-coding node + script-relative paths. Forwards all
+// argv and the exit code unchanged.
+
+import { spawnSync } from 'node:child_process';
+import { resolve, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const here = dirname(fileURLToPath(import.meta.url));
+const script = resolve(here, '..', 'scripts', 'validate-brief.mjs');
+
+const result = spawnSync(process.execPath, [script, ...process.argv.slice(2)], {
+  stdio: 'inherit',
+});
+
+process.exit(result.status ?? 1);

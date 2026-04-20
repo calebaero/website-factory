@@ -1,0 +1,49 @@
+{
+  "name": "astro-sanity",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "website-factory editable_brochure archetype starter: Astro v6 + TypeScript + Tailwind v4 + Sanity v5 studio. CMS-driven marketing site; no database or auth for visitors.",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "packageManager": "pnpm@9.15.0",
+  "workspaces": [
+    ".",
+    "sanity"
+  ],
+  "scripts": {
+    "dev": "astro dev",
+    "start": "astro dev",
+    "build": "astro check && astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "astro": "astro",
+    "studio:dev": "pnpm --filter ./sanity run dev",
+    "studio:build": "pnpm --filter ./sanity run build",
+    "studio:deploy": "pnpm --filter ./sanity run deploy",
+    "studio:typegen": "pnpm --filter ./sanity run typegen"
+  },
+  "dependencies": {
+    "@astrojs/check": "^0.9.4",
+    "@astrojs/mdx": "^4.0.0",
+    "@astrojs/react": "^5.0.0",
+    "@astrojs/rss": "^4.0.9",
+    "@astrojs/sitemap": "^3.2.1",
+    "@portabletext/to-html": "^2.0.13",
+    "@sanity/astro": "^3.3.1",
+    "@sanity/client": "^7.14.1",
+    "@sanity/image-url": "^2.1.1",
+    "@tailwindcss/vite": "^4.2.0",
+    "astro": "^6.0.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "tailwindcss": "^4.2.0",
+    "typescript": "^5.6.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0"
+  }
+}

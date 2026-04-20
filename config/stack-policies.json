@@ -1,0 +1,146 @@
+{
+  "$comment": "Stack-level policy: which frameworks, runtimes, languages, and core libraries are permitted per archetype. Referenced by archetype-selection and the planner. If a brief asks for something not in here, the planner warns or refuses per refusalRules.",
+  "version": "1.0.0",
+  "allowedFrameworks": ["astro", "sveltekit"],
+  "allowedLanguages": ["typescript"],
+  "allowedPackageManagers": ["pnpm"],
+  "allowedStyling": ["tailwind"],
+  "allowedNodeRange": ">=22.12",
+  "policies": {
+    "brochure": {
+      "archetype": "brochure",
+      "framework": "astro",
+      "frameworkMajor": 6,
+      "language": "typescript",
+      "styling": "tailwind",
+      "stylingMajor": 4,
+      "packageManager": "pnpm",
+      "nodeVersion": "22.x",
+      "rendering": "static",
+      "runtimeTargets": ["vercel", "netlify", "cloudflare"],
+      "requiredLibraries": [
+        "@tailwindcss/vite",
+        "tailwindcss",
+        "@astrojs/mdx",
+        "@astrojs/sitemap"
+      ],
+      "optionalLibraries": [
+        "pagefind",
+        "astro-icon",
+        "@astrojs/check"
+      ],
+      "forbiddenLibraries": [
+        "@astrojs/tailwind",
+        "@sanity/client",
+        "@supabase/supabase-js",
+        "stripe"
+      ],
+      "forbiddenLibrariesReason": "brochure is static-first; CMS/data/payment libraries push the project into a different archetype. The legacy @astrojs/tailwind integration is forbidden — modern Tailwind v4 uses the @tailwindcss/vite plugin."
+    },
+    "editable_brochure": {
+      "archetype": "editable_brochure",
+      "framework": "astro",
+      "frameworkMajor": 6,
+      "language": "typescript",
+      "styling": "tailwind",
+      "stylingMajor": 4,
+      "packageManager": "pnpm",
+      "nodeVersion": "22.x",
+      "rendering": "hybrid",
+      "runtimeTargets": ["vercel", "netlify", "cloudflare"],
+      "requiredLibraries": [
+        "@tailwindcss/vite",
+        "tailwindcss",
+        "@astrojs/mdx",
+        "@astrojs/sitemap",
+        "@sanity/client",
+        "@sanity/image-url",
+        "astro-portabletext"
+      ],
+      "optionalLibraries": [
+        "pagefind",
+        "astro-icon",
+        "sanity-plugin-media",
+        "@astrojs/check"
+      ],
+      "forbiddenLibraries": [
+        "@astrojs/tailwind",
+        "@supabase/supabase-js",
+        "stripe"
+      ],
+      "forbiddenLibrariesReason": "editable_brochure does not provision app data or payments; those belong in app_lite. The legacy @astrojs/tailwind integration is forbidden — modern Tailwind v4 uses the @tailwindcss/vite plugin."
+    },
+    "app_lite": {
+      "archetype": "app_lite",
+      "framework": "sveltekit",
+      "language": "typescript",
+      "styling": "tailwind",
+      "packageManager": "pnpm",
+      "nodeVersion": "20.x",
+      "rendering": "hybrid",
+      "runtimeTargets": ["vercel", "netlify", "cloudflare"],
+      "requiredLibraries": [
+        "@supabase/supabase-js",
+        "@supabase/ssr",
+        "tailwindcss",
+        "zod"
+      ],
+      "optionalLibraries": [
+        "stripe",
+        "@sanity/client",
+        "lucia",
+        "resend"
+      ],
+      "forbiddenLibraries": [
+        "express",
+        "fastify",
+        "next"
+      ],
+      "forbiddenLibrariesReason": "SvelteKit is the sanctioned server runtime for app_lite. A second HTTP server is out of scope."
+    }
+  },
+  "hostingPolicy": {
+    "preferred": "vercel",
+    "acceptable": ["vercel", "netlify", "cloudflare"],
+    "refused": ["github-pages", "wordpress-host", "squarespace", "webflow"],
+    "refusedReason": "Static-only or proprietary hosts do not support the plugin's build pipeline."
+  },
+  "frameworkPreferenceMapping": {
+    "astro":       { "archetypeHint": "brochure-or-editable_brochure", "policy": "allowed" },
+    "sveltekit":   { "archetypeHint": "app_lite",                       "policy": "allowed" },
+    "nextjs":      { "policy": "refused", "message": "Not supported by the current archetypes. SvelteKit is the sanctioned app stack; Astro is the sanctioned marketing stack." },
+    "nuxt":        { "policy": "refused", "message": "Not supported by the current archetypes." },
+    "remix":       { "policy": "refused", "message": "Not supported by the current archetypes." },
+    "hugo":        { "policy": "refused", "message": "Hugo is not supported; brochure uses Astro." },
+    "eleventy":    { "policy": "refused", "message": "Eleventy is not supported; brochure uses Astro." },
+    "wordpress":   { "policy": "refused", "message": "WordPress stacks are out of scope." },
+    "webflow":     { "policy": "refused", "message": "Webflow is not code-delivered; out of scope." },
+    "squarespace": { "policy": "refused", "message": "Squarespace is not code-delivered; out of scope." }
+  },
+  "forbiddenCombinations": [
+    {
+      "id": "fc-001",
+      "severity": "block",
+      "match": { "archetype": "brochure", "cmsProviderIn": ["sanity", "contentful", "payload", "wordpress-headless", "strapi", "notion", "airtable", "directus"] },
+      "message": "brochure disallows a hosted CMS. Upgrade to editable_brochure (Sanity) or app_lite."
+    },
+    {
+      "id": "fc-002",
+      "severity": "block",
+      "match": { "archetype": "editable_brochure", "cmsProviderNotIn": ["sanity", "none"] },
+      "message": "editable_brochure ships with Sanity only. For other CMS choices, use app_lite with optional Sanity alongside Supabase."
+    },
+    {
+      "id": "fc-003",
+      "severity": "block",
+      "match": { "archetypeIn": ["brochure", "editable_brochure"], "anyFeature": ["members-login", "e-commerce", "booking", "donations"] },
+      "message": "Payment/auth features require app_lite."
+    },
+    {
+      "id": "fc-004",
+      "severity": "warn",
+      "match": { "archetype": "app_lite", "cmsProviderIn": ["contentful", "payload", "wordpress-headless", "strapi", "notion", "airtable", "directus"] },
+      "message": "app_lite supports optional Sanity for marketing pages; other CMSes are not wired in the starter. Choose Sanity or 'none'."
+    }
+  ]
+}

@@ -1,0 +1,191 @@
+{
+  "$schema": "../../schemas/starter-manifest.schema.json",
+  "id": "sveltekit-business",
+  "displayName": "SvelteKit Business",
+  "archetype": "app_lite",
+  "version": "0.1.0",
+  "summary": "Adapter-based business app: SvelteKit 2 + Svelte 5 + TypeScript + Tailwind v4. Ships Supabase data/auth/storage adapters and a Stripe Checkout extension point. Feature flags toggle events, listings, inquiries, auth, and payments on or off. Runs fully offline from seed data when no credentials are configured.",
+  "stack": {
+    "framework": "sveltekit",
+    "frameworkMajor": 2,
+    "language": "typescript",
+    "styling": "tailwind",
+    "stylingMajor": 4,
+    "packageManager": "pnpm",
+    "nodeVersion": "22.x",
+    "data": "supabase",
+    "dataMajor": 2,
+    "payments": "stripe",
+    "paymentsMajor": 22
+  },
+  "commands": {
+    "install": "pnpm install",
+    "dev": "pnpm dev",
+    "build": "pnpm build",
+    "preview": "pnpm preview",
+    "check": "pnpm check",
+    "format": "pnpm format",
+    "dbTypes": "pnpm db:types",
+    "dbPush": "pnpm db:push"
+  },
+  "envVars": {
+    "required": [],
+    "public": [
+      { "name": "PUBLIC_SITE_URL", "purpose": "Canonical production URL." },
+      { "name": "PUBLIC_FEATURE_EVENTS", "purpose": "Enable the /events module. Default: true." },
+      { "name": "PUBLIC_FEATURE_LISTINGS", "purpose": "Enable the /listings module. Default: true." },
+      { "name": "PUBLIC_FEATURE_INQUIRIES", "purpose": "Enable the /contact module. Default: true." },
+      { "name": "PUBLIC_FEATURE_AUTH", "purpose": "Enable Supabase Auth routes under /account. Default: false." },
+      { "name": "PUBLIC_FEATURE_PAYMENTS", "purpose": "Enable Stripe Checkout + /api/stripe/webhook. Default: false." },
+      { "name": "PUBLIC_SUPABASE_URL", "purpose": "Supabase project URL. Leave blank for offline mode (memory adapter)." },
+      { "name": "PUBLIC_SUPABASE_ANON_KEY", "purpose": "Public anon key. Required whenever PUBLIC_SUPABASE_URL is set." },
+      { "name": "PUBLIC_STRIPE_PUBLISHABLE_KEY", "purpose": "Public Stripe key (used only if you render Stripe Elements on the client)." },
+      { "name": "PUBLIC_MOTION_LEVEL", "purpose": "Overrides motion level for the shell. One of none|subtle|moderate|expressive." },
+      { "name": "PUBLIC_ANALYTICS_SRC", "purpose": "Privacy-first analytics script URL." },
+      { "name": "PUBLIC_ANALYTICS_SITE_ID", "purpose": "Analytics site ID." }
+    ],
+    "optional": [
+      { "name": "SUPABASE_SERVICE_ROLE_KEY", "purpose": "Server-only service role — needed for privileged tasks (seed scripts, admin operations). Never expose to the client." },
+      { "name": "STRIPE_SECRET_KEY", "purpose": "Server-only Stripe secret. Required when PUBLIC_FEATURE_PAYMENTS=true." },
+      { "name": "STRIPE_WEBHOOK_SECRET", "purpose": "Whsec for the Stripe webhook endpoint at /api/stripe/webhook." },
+      { "name": "RESEND_API_KEY", "purpose": "Optional — transactional email provider for inquiry notifications." },
+      { "name": "INQUIRY_NOTIFY_TO", "purpose": "Comma-separated recipients for new-inquiry notifications." }
+    ]
+  },
+  "customizationContract": {
+    "siteFallback": "src/lib/content/site.fallback.json",
+    "designTokens": "src/lib/styles/tokens.css",
+    "featureFlags": "src/lib/features.ts",
+    "motionLevel": "src/lib/content/site.fallback.json#motionLevel",
+    "seoDefaults": "src/lib/content/site.fallback.json#seo",
+    "navConfig": "src/lib/content/site.fallback.json#nav",
+    "adapters": {
+      "dataInterface": "src/lib/server/adapters/data.ts",
+      "authInterface": "src/lib/server/adapters/auth.ts",
+      "storageInterface": "src/lib/server/adapters/storage.ts",
+      "paymentsInterface": "src/lib/server/adapters/payments.ts",
+      "factory": "src/lib/server/adapters/index.ts",
+      "supabaseData": "src/lib/server/data/supabase/repository.ts",
+      "memoryData": "src/lib/server/data/memory/repository.ts",
+      "seedContent": "src/lib/server/data/memory/seed.ts",
+      "stripePayments": "src/lib/server/payments/stripe/index.ts"
+    },
+    "domainModels": "src/lib/domain/models.ts",
+    "routes": {
+      "home": "src/routes/+page.svelte",
+      "about": "src/routes/about/",
+      "events": "src/routes/events/",
+      "listings": "src/routes/listings/",
+      "contact": "src/routes/contact/",
+      "account": "src/routes/account/",
+      "authCallback": "src/routes/auth/callback/+server.ts",
+      "stripeWebhook": "src/routes/api/stripe/webhook/+server.ts",
+      "sitemap": "src/routes/sitemap.xml/+server.ts"
+    },
+    "database": {
+      "migrations": "supabase/migrations/",
+      "initial": "supabase/migrations/0001_initial.sql",
+      "tables": ["events", "listings", "pages", "inquiries"]
+    },
+    "legalPages": {
+      "privacy": "src/routes/legal/privacy/+page.svelte",
+      "terms": "src/routes/legal/terms/+page.svelte"
+    },
+    "replaceTokens": [
+      "[REPLACE_WITH_BUSINESS_NAME]",
+      "[REPLACE_WITH_LEGAL_NAME]",
+      "[REPLACE_WITH_TAGLINE]",
+      "[REPLACE_WITH_CITY]",
+      "[REPLACE_WITH_REGION]",
+      "[REPLACE_WITH_EMAIL]",
+      "[REPLACE_WITH_PHONE]",
+      "[REPLACE_WITH_STREET]",
+      "[REPLACE_WITH_POSTAL]",
+      "[REPLACE_WITH_FOUNDING_YEAR]",
+      "[REPLACE_WITH_AUDIENCE]",
+      "[REPLACE_WITH_OUTCOME]",
+      "[REPLACE_WITH_SERVICE_AREA]",
+      "[REPLACE_WITH_VENUE_NAME]",
+      "[REPLACE_WITH_VENUE_ADDRESS]",
+      "[REPLACE_WITH_SERVICE_LOCATION]"
+    ]
+  },
+  "features": {
+    "supported": [
+      "contact-form",
+      "events-calendar",
+      "listings",
+      "ticketing",
+      "booking",
+      "members-login",
+      "e-commerce",
+      "donations",
+      "newsletter-signup",
+      "search",
+      "gallery",
+      "faq",
+      "testimonials",
+      "analytics",
+      "map",
+      "chat-widget",
+      "press-kit"
+    ],
+    "disallowed": [
+      "multi-language"
+    ],
+    "featureFlagMap": {
+      "contact-form": "PUBLIC_FEATURE_INQUIRIES",
+      "events-calendar": "PUBLIC_FEATURE_EVENTS",
+      "listings": "PUBLIC_FEATURE_LISTINGS",
+      "ticketing": "PUBLIC_FEATURE_PAYMENTS",
+      "booking": "PUBLIC_FEATURE_PAYMENTS",
+      "members-login": "PUBLIC_FEATURE_AUTH",
+      "e-commerce": "PUBLIC_FEATURE_PAYMENTS",
+      "donations": "PUBLIC_FEATURE_PAYMENTS"
+    }
+  },
+  "offlineMode": {
+    "description": "When PUBLIC_SUPABASE_URL is blank, the DataAdapter resolves to the Memory adapter: the site renders from src/lib/server/data/memory/seed.ts, inquiries log to the server console, and /account + /api/stripe/webhook return 404 unless the matching feature flag + credentials are present. This is the default for fresh checkouts so the first `pnpm dev` and `pnpm build` succeed without any Supabase or Stripe credentials.",
+    "fallbackProfile": "src/lib/content/site.fallback.json",
+    "seedContent": "src/lib/server/data/memory/seed.ts",
+    "indicator": "locals.adapters.data.kind === 'memory'"
+  },
+  "briefFields": {
+    "describes": "Which site-brief / site-plan fields this starter consumes. The build-site skill maps these into the starter during scaffolding.",
+    "siteBrief": [
+      "business.name",
+      "business.tagline",
+      "business.shortDescription",
+      "business.serviceArea",
+      "contact.email",
+      "contact.phone",
+      "contact.address",
+      "contact.hours",
+      "social",
+      "seo.locale",
+      "seo.twitterHandle",
+      "audience",
+      "tone",
+      "desiredFeatures"
+    ],
+    "sitePlan": [
+      "featuresEnabled",
+      "motionLevel",
+      "designTokens",
+      "nav.primary",
+      "nav.footer",
+      "cta.primary",
+      "cta.secondary",
+      "routes.custom",
+      "content.events",
+      "content.listings",
+      "content.pages"
+    ]
+  },
+  "hosting": {
+    "default": "vercel",
+    "alsoSupported": ["netlify", "cloudflare-pages", "node"],
+    "staticOnly": false,
+    "notes": "SvelteKit with @sveltejs/adapter-auto. Detects the host at build time; swap to @sveltejs/adapter-vercel (optional dep) for edge fine-tuning. Server routes (form action, webhook, sitemap) require a server runtime — purely static hosting is not supported."
+  }
+}

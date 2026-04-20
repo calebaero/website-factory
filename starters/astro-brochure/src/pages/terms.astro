@@ -1,0 +1,30 @@
+---
+import { getEntry, render } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
+import PageHeader from '../components/PageHeader.astro';
+import { breadcrumbJsonLd } from '../lib/structured-data';
+
+const entry = await getEntry('pages', 'terms');
+if (!entry) throw new Error('Expected src/content/pages/terms.mdx.');
+const { Content } = await render(entry);
+
+const trail = [
+  { name: 'Home', href: '/' },
+  { name: 'Terms', href: '/terms' },
+];
+---
+
+<BaseLayout
+  title={entry.data.seoTitle ?? 'Terms'}
+  description={entry.data.seoDescription ?? entry.data.summary}
+  jsonLd={[breadcrumbJsonLd({ siteUrl: Astro.site ?? new URL('https://example.com'), trail })]}
+>
+  <Breadcrumb trail={trail} />
+
+  <PageHeader title={entry.data.title} lead={entry.data.summary} />
+
+  <article class="prose-page">
+    <Content />
+  </article>
+</BaseLayout>

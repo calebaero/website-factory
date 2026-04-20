@@ -1,0 +1,352 @@
+{
+  "$comment": "Source of truth for the plugin's three production archetypes. The site-plan.archetype field (music-venue, realtor, …) is orthogonal — it captures business vertical. This file captures production archetype — build complexity and stack. Skills and scripts read this; do not duplicate values elsewhere.",
+  "version": "1.0.0",
+  "archetypes": {
+    "brochure": {
+      "displayName": "Brochure",
+      "summary": "Static-first marketing site with local content (Markdown/MDX). No CMS, no database, no auth. The simplest, fastest, cheapest shape.",
+      "stack": {
+        "framework": "astro",
+        "frameworkMajor": 6,
+        "language": "typescript",
+        "styling": "tailwind",
+        "stylingMajor": 4,
+        "packageManager": "pnpm",
+        "nodeVersion": "22.x"
+      },
+      "starter": "astro-brochure",
+      "cms": {
+        "required": false,
+        "default": "none",
+        "allowed": ["none", "markdown-files"]
+      },
+      "data": {
+        "required": false,
+        "allowed": "static-only",
+        "provider": null
+      },
+      "auth": {
+        "required": false,
+        "allowed": false,
+        "provider": null
+      },
+      "payment": {
+        "required": false,
+        "allowed": false,
+        "provider": null
+      },
+      "pages": {
+        "softMax": 25,
+        "notes": "Beyond ~25 hand-edited pages, content becomes painful to keep current — prefer editable_brochure."
+      },
+      "allowedFeatures": [
+        "contact-form",
+        "newsletter-signup",
+        "blog",
+        "gallery",
+        "map",
+        "press-kit",
+        "media-player",
+        "testimonials",
+        "faq",
+        "multi-language",
+        "analytics",
+        "chat-widget"
+      ],
+      "disallowedFeatures": [
+        "events-calendar",
+        "booking",
+        "ticketing",
+        "listings",
+        "search",
+        "members-login",
+        "e-commerce",
+        "donations"
+      ],
+      "featureCaveats": {
+        "blog": "Markdown/MDX files only; no non-technical-editor workflow.",
+        "ticketing": "External deep-link is fine; embedded ticketing is not.",
+        "search": "Static search only (Pagefind-class). No server-side search."
+      },
+      "hostingDefault": "vercel",
+      "whenToChoose": [
+        "Client will not edit content themselves (or edits are rare and done by the agency).",
+        "Content volume is small and changes slowly (≤25 pages).",
+        "No user accounts, no database, no payments.",
+        "SEO + performance are the primary levers.",
+        "Budget/timeline is tight."
+      ],
+      "whenToUpgrade": [
+        "Client needs to edit content without a developer → editable_brochure.",
+        "Any feature requires persisted data, accounts, or payments → app_lite."
+      ]
+    },
+
+    "editable_brochure": {
+      "displayName": "Editable Brochure",
+      "summary": "Marketing site with a non-developer CMS (Sanity). Same surface area as brochure but the client edits content through a studio.",
+      "stack": {
+        "framework": "astro",
+        "frameworkMajor": 6,
+        "language": "typescript",
+        "styling": "tailwind",
+        "stylingMajor": 4,
+        "packageManager": "pnpm",
+        "nodeVersion": "22.x",
+        "cms": "sanity"
+      },
+      "starter": "astro-sanity",
+      "cms": {
+        "required": true,
+        "default": "sanity",
+        "allowed": ["sanity"],
+        "notes": "The plugin standardizes on Sanity for editable brochures. Other CMSes (Contentful, Payload, WordPress-headless, Strapi) are not supported by this archetype — pick app_lite or request a new archetype."
+      },
+      "data": {
+        "required": false,
+        "allowed": "cms-only",
+        "provider": null,
+        "notes": "All structured content lives in Sanity. No application database."
+      },
+      "auth": {
+        "required": false,
+        "allowed": false,
+        "provider": null,
+        "notes": "CMS authoring auth lives in Sanity; there is no site-visitor auth."
+      },
+      "payment": {
+        "required": false,
+        "allowed": false,
+        "provider": null
+      },
+      "pages": {
+        "softMax": null,
+        "notes": "Pages are CMS-driven; no hard ceiling."
+      },
+      "allowedFeatures": [
+        "contact-form",
+        "newsletter-signup",
+        "blog",
+        "gallery",
+        "map",
+        "press-kit",
+        "media-player",
+        "testimonials",
+        "faq",
+        "multi-language",
+        "analytics",
+        "chat-widget",
+        "events-calendar",
+        "listings",
+        "search"
+      ],
+      "disallowedFeatures": [
+        "booking",
+        "members-login",
+        "e-commerce",
+        "donations"
+      ],
+      "featureCaveats": {
+        "events-calendar": "Events modeled in Sanity; no ticketing purchase flow on-site (deep-link to external ticketing only).",
+        "ticketing": "External deep-link only, via an integration on the event document.",
+        "listings": "Manually curated in Sanity. Not for MLS/IDX or other high-volume feed sources — those need app_lite.",
+        "search": "CMS-indexed search (Pagefind or Sanity-powered). No user-scoped search."
+      },
+      "hostingDefault": "vercel",
+      "whenToChoose": [
+        "Client will add/update content themselves on a regular cadence.",
+        "Content is non-trivial in volume (≥10 pages, or a growing blog, or an events calendar).",
+        "Still no accounts, payments, or real-time data.",
+        "Agency wants a single authoring experience across projects (Sanity is the plugin default)."
+      ],
+      "whenToUpgrade": [
+        "Any feature requires user accounts, payments, or persisted app data → app_lite.",
+        "Listings come from a third-party feed (MLS/IDX, ticketing API) → app_lite."
+      ]
+    },
+
+    "app_lite": {
+      "displayName": "App Lite",
+      "summary": "Marketing site plus a small application: accounts, structured data, optional payments. SvelteKit + Supabase baseline; Stripe as a wired-but-off extension point.",
+      "stack": {
+        "framework": "sveltekit",
+        "frameworkMajor": 2,
+        "language": "typescript",
+        "styling": "tailwind",
+        "stylingMajor": 4,
+        "packageManager": "pnpm",
+        "nodeVersion": "22.x",
+        "data": "supabase",
+        "paymentExtensionPoint": "stripe"
+      },
+      "starter": "sveltekit-business",
+      "cms": {
+        "required": false,
+        "default": "none",
+        "allowed": ["none", "sanity"],
+        "notes": "Optional Sanity for marketing content; app content lives in Supabase. If both, the line between them is explicit: Sanity for unauthenticated pages, Supabase for authenticated/data pages."
+      },
+      "data": {
+        "required": true,
+        "allowed": "structured-and-user",
+        "provider": "supabase",
+        "notes": "Supabase Postgres + Row Level Security policies are the baseline for every app_lite project."
+      },
+      "auth": {
+        "required": "optional",
+        "allowed": true,
+        "provider": "supabase",
+        "modes": ["email-password", "magic-link", "oauth-google"],
+        "notes": "Auth is wired in the starter but can stay unused until a feature turns it on."
+      },
+      "payment": {
+        "required": false,
+        "allowed": true,
+        "provider": "stripe",
+        "mode": "extension-point",
+        "notes": "Stripe hooks and webhooks are scaffolded but disabled by default. Turning on e-commerce or donations enables them."
+      },
+      "pages": {
+        "softMax": null,
+        "notes": "No page ceiling; mix of static marketing routes + dynamic app routes."
+      },
+      "allowedFeatures": [
+        "contact-form",
+        "newsletter-signup",
+        "blog",
+        "gallery",
+        "map",
+        "press-kit",
+        "media-player",
+        "testimonials",
+        "faq",
+        "multi-language",
+        "analytics",
+        "chat-widget",
+        "events-calendar",
+        "listings",
+        "search",
+        "booking",
+        "members-login",
+        "e-commerce",
+        "donations"
+      ],
+      "disallowedFeatures": [],
+      "featureCaveats": {
+        "e-commerce": "Enables Stripe extension point; requires a tax + shipping policy before production.",
+        "donations": "Enables Stripe extension point; review org/tax status with client.",
+        "members-login": "Supabase Auth; define RLS policies before adding member-gated data.",
+        "listings": "Supabase tables or ingested feeds; MLS/IDX wiring lives here."
+      },
+      "hostingDefault": "vercel",
+      "whenToChoose": [
+        "Any feature requires persisted data beyond CMS: accounts, bookings, transactions, feed ingestion.",
+        "Payments on-site (even once).",
+        "Member-gated content.",
+        "Listings that update faster than a human editor can keep up."
+      ],
+      "whenToDowngrade": [
+        "If the client only wants a marketing site with editor-managed content → editable_brochure.",
+        "If data/auth/payments were included speculatively and there is no concrete use case → drop to editable_brochure."
+      ]
+    }
+  },
+
+  "selectionRules": [
+    {
+      "id": "ac-001",
+      "priority": 10,
+      "archetype": "app_lite",
+      "rule": "If requiredFeatures includes any of: members-login, e-commerce, donations, booking — choose app_lite.",
+      "reason": "These features cannot be safely implemented without data/auth/payment infrastructure."
+    },
+    {
+      "id": "ac-002",
+      "priority": 10,
+      "archetype": "app_lite",
+      "rule": "If listingNeeds.enabled is true AND listingNeeds.source ∈ { mls-idx, api, scraper } — choose app_lite.",
+      "reason": "High-volume or feed-driven listings exceed what a CMS editor can maintain; they need ingestion infrastructure."
+    },
+    {
+      "id": "ac-003",
+      "priority": 10,
+      "archetype": "app_lite",
+      "rule": "If ticketingNeeds.enabled is true AND ticketingNeeds.modelsLink ∈ { embed, api } — choose app_lite.",
+      "reason": "Embedded/API ticketing requires server-side integration; deep-link only is OK on editable_brochure."
+    },
+    {
+      "id": "ac-004",
+      "priority": 10,
+      "archetype": "app_lite",
+      "rule": "If dataComplexity ∈ { relational, user-generated } — choose app_lite.",
+      "reason": "Relational or user-generated data requires a proper database."
+    },
+    {
+      "id": "ac-010",
+      "priority": 20,
+      "archetype": "editable_brochure",
+      "rule": "If cmsPreference is not 'none' AND no app_lite-forcing rule matched — choose editable_brochure.",
+      "reason": "Client wants to edit content. No app-scale data or auth needed."
+    },
+    {
+      "id": "ac-011",
+      "priority": 20,
+      "archetype": "editable_brochure",
+      "rule": "If contentSource = client-provided AND pagesRequired.length ≥ 10 AND no app_lite-forcing rule matched — choose editable_brochure.",
+      "reason": "Enough pages that hand-editing will fall out of date."
+    },
+    {
+      "id": "ac-012",
+      "priority": 20,
+      "archetype": "editable_brochure",
+      "rule": "If requiredFeatures includes 'events-calendar' AND no app_lite-forcing rule matched — choose editable_brochure.",
+      "reason": "Events need an editor UI but not payment/data infrastructure."
+    },
+    {
+      "id": "ac-020",
+      "priority": 30,
+      "archetype": "brochure",
+      "rule": "Otherwise — choose brochure.",
+      "reason": "Default floor. Simplest shape that ships."
+    }
+  ],
+
+  "refusalRules": [
+    {
+      "id": "rr-001",
+      "severity": "block",
+      "match": { "archetype": "brochure", "anyFeature": ["e-commerce", "members-login", "booking", "donations"] },
+      "message": "Feature requires data/auth/payment infrastructure. Upgrade to app_lite."
+    },
+    {
+      "id": "rr-002",
+      "severity": "block",
+      "match": { "archetype": "brochure", "cmsPreferenceNotIn": ["none", "markdown-files"] },
+      "message": "brochure archetype does not support a hosted CMS. Upgrade to editable_brochure."
+    },
+    {
+      "id": "rr-003",
+      "severity": "warn",
+      "match": { "archetype": "editable_brochure", "cmsPreferenceNotIn": ["sanity", "none"] },
+      "message": "editable_brochure standardizes on Sanity. Other CMSes are not supported — either switch to Sanity or choose app_lite (which allows optional Sanity alongside Supabase)."
+    },
+    {
+      "id": "rr-004",
+      "severity": "block",
+      "match": { "archetype": "editable_brochure", "anyFeature": ["members-login", "e-commerce", "booking", "donations"] },
+      "message": "Feature requires data/auth/payment infrastructure. Upgrade to app_lite."
+    },
+    {
+      "id": "rr-005",
+      "severity": "warn",
+      "match": { "archetype": "app_lite", "requiredDataComplexity": "static" },
+      "message": "app_lite provisions Supabase + Stripe extension points. If the brief has no data/auth/payment needs, consider editable_brochure."
+    },
+    {
+      "id": "rr-006",
+      "severity": "block",
+      "match": { "technologyStackPreferenceNotIn": ["no-preference", "astro", "sveltekit"] },
+      "message": "The plugin only ships Astro (brochure, editable_brochure) and SvelteKit (app_lite) starters. Other framework preferences are not supported by the current archetypes."
+    }
+  ]
+}

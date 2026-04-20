@@ -1,0 +1,110 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import PortableText from '../../components/PortableText.astro';
+import SanityImage from '../../components/SanityImage.astro';
+import { fetchFromSanity } from '../../lib/sanity';
+import { postsQuery, postBySlugQuery } from '../../lib/queries';
+import { getSite } from '../../lib/site';
+import { portableTextToPlain } from '../../lib/portable-text';
+import { imageUrl } from '../../lib/images';
+import { articleJsonLd, breadcrumbJsonLd } from '../../lib/structured-data';
+import type { SanityImageAsset } from '../../lib/images';
+
+interface Post {
+  _id: string;
+  title: string;
+  slug: string;
+  excerpt?: string;
+  heroImage?: SanityImageAsset | null;
+  body?: unknown;
+  publishedAt: string;
+  tags?: string[];
+  author?: { name?: string; slug?: string; role?: string; bio?: string; avatar?: SanityImageAsset | null };
+  seo?: never;
+}
+
+export async function getStaticPaths() {
+  const posts = (await fetchFromSanity<{ slug: string }[] | null>(postsQuery)) ?? [];
+  return posts.map((entry) => ({ params: { slug: entry.slug } }));
+}
+
+const { slug } = Astro.params as { slug: string };
+const entry = await fetchFromSanity<Post | null>(postBySlugQuery, { slug });
+
+if (!entry) {
+  return Astro.redirect('/blog', 302);
+}
+
+const site = await getSite();
+const siteUrl = Astro.site ?? new URL('https://example.com');
+
+const trail = [
+  { name: 'Home', href: '/' },
+  { name: 'Blog', href: '/blog' },
+  { name: entry.title, href: `/blog/${entry.slug}` },
+];
+
+const description = entry.excerpt ?? portableTextToPlain(entry.body, 160) ?? site.business.shortDescription;
+const date = entry.publishedAt ? new Date(entry.publishedAt) : null;
+const dateLabel = date
+  ? date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })
+  : null;
+const heroUrl = imageUrl(entry.heroImage as never, { width: 1200, height: 630 });
+---
+
+<BaseLayout
+  title={entry.title}
+  description={description}
+  ogType="article"
+  seoOverrides={entry.seo ?? undefined}
+  jsonLd={[
+    breadcrumbJsonLd({ siteUrl, trail }),
+    articleJsonLd({
+      siteUrl,
+      site,
+      title: entry.title,
+      description,
+      pathname: `/blog/${entry.slug}`,
+      publishedAt: entry.publishedAt,
+      authorName: entry.author?.name,
+      imageUrl: heroUrl,
+    }),
+  ]}
+>
+  <Breadcrumb trail={trail} />
+
+  <PageHeader eyebrow={dateLabel ?? 'Post'} title={entry.title} lead={entry.excerpt} />
+
+  {
+    entry.heroImage?.asset && (
+      <figure class="mb-10 overflow-hidden rounded-[var(--radius-lg)] border border-[color:var(--color-border)]">
+        <SanityImage
+          image={entry.heroImage}
+          width={1200}
+          height={630}
+          sizes="(min-width: 1024px) 960px, 100vw"
+          priority
+          aspectRatio="16 / 9"
+          class="w-full object-cover"
+        />
+      </figure>
+    )
+  }
+
+  <article class="prose-page">
+    <PortableText value={entry.body} />
+  </article>
+
+  {
+    entry.author?.name && (
+      <footer class="mt-16 border-t border-[color:var(--color-border)] pt-8">
+        <p class="text-sm uppercase tracking-wide text-[color:var(--color-muted)]">Written by</p>
+        <p class="mt-2 text-lg font-semibold">{entry.author.name}</p>
+        {entry.author.role && <p class="text-sm text-[color:var(--color-muted)]">{entry.author.role}</p>}
+        {entry.author.bio && <p class="mt-3 max-w-prose text-sm leading-relaxed text-[color:var(--color-muted)]">{entry.author.bio}</p>}
+      </footer>
+    )
+  }
+</BaseLayout>

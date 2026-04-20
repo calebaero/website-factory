@@ -1,0 +1,37 @@
+# Build output
+dist/
+.astro/
+sanity/dist/
+
+# Dependencies
+node_modules/
+
+# Env files (only .env.example is committed)
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# Sanity CLI artifacts
+sanity/.sanity/
+
+# Logs
+npm-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Editor / OS
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
+!.vscode/launch.json
+!.vscode/settings.json
+.idea/
+
+# Credentials / keys (defense-in-depth — secrets must never be committed)
+*.pem
+*.key
+
+# Search index (generated at build time)
+pagefind/

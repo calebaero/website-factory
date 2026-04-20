@@ -1,0 +1,38 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
+import PageHeader from '../components/PageHeader.astro';
+import FAQ from '../components/FAQ.astro';
+import { breadcrumbJsonLd, faqJsonLd } from '../lib/structured-data';
+
+const faqs = (await getCollection('faqs'))
+  .map((entry) => entry.data)
+  .sort((a, b) => a.order - b.order);
+
+const trail = [
+  { name: 'Home', href: '/' },
+  { name: 'FAQ', href: '/faq' },
+];
+
+const jsonLd = [
+  breadcrumbJsonLd({ siteUrl: Astro.site ?? new URL('https://example.com'), trail }),
+  faqJsonLd({ items: faqs.map((f) => ({ question: f.question, answer: f.answer })) }),
+];
+---
+
+<BaseLayout
+  title="FAQ"
+  description="Answers to the questions we hear most often — process, pricing, timelines, and service area."
+  jsonLd={jsonLd}
+>
+  <Breadcrumb trail={trail} />
+
+  <PageHeader
+    eyebrow="Common questions"
+    title="Frequently asked questions"
+    lead="If your question isn't covered below, send us a note — we'll reply within two business days."
+  />
+
+  <FAQ items={faqs} />
+</BaseLayout>

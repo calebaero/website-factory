@@ -1,0 +1,21 @@
+---
+interface Props {
+  href: string;
+  label: string;
+  variant?: 'primary' | 'accent' | 'ghost';
+  external?: boolean;
+  class?: string;
+}
+
+const { href, label, variant = 'primary', external = false, class: className = '' } = Astro.props;
+const variantClass = variant === 'accent' ? 'button-accent' : variant === 'ghost' ? 'button-ghost' : 'button-primary';
+---
+
+<a
+  href={href}
+  class={`button-base ${variantClass} ${className}`}
+  rel={external ? 'noopener noreferrer' : undefined}
+  target={external ? '_blank' : undefined}
+>
+  {label}
+</a>

@@ -1,0 +1,70 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
+import PageHeader from '../components/PageHeader.astro';
+import SectionBlock from '../components/SectionBlock.astro';
+import PortableText from '../components/PortableText.astro';
+import CTAButton from '../components/CTAButton.astro';
+import { fetchFromSanity } from '../lib/sanity';
+import { pageBySlugQuery } from '../lib/queries';
+import { breadcrumbJsonLd } from '../lib/structured-data';
+
+const page = await fetchFromSanity<{
+  title?: string;
+  summary?: string;
+  body?: unknown;
+  sections?: Parameters<typeof SectionBlock>[0][];
+  seo?: never;
+} | null>(pageBySlugQuery, { slug: 'about' });
+
+const title = page?.title ?? 'About';
+const summary =
+  page?.summary ??
+  "Our story, how we work, and the values that shape every engagement. We're a small, senior team that ships.";
+
+const trail = [
+  { name: 'Home', href: '/' },
+  { name: 'About', href: '/about' },
+];
+---
+
+<BaseLayout
+  title={title}
+  description={summary}
+  ogType="article"
+  seoOverrides={page?.seo ?? undefined}
+  jsonLd={[breadcrumbJsonLd({ siteUrl: Astro.site ?? new URL('https://example.com'), trail })]}
+>
+  <Breadcrumb trail={trail} />
+
+  <PageHeader eyebrow="About us" title={title} lead={summary} />
+
+  {
+    page?.body ? (
+      <article class="prose-page">
+        <PortableText value={page.body} />
+      </article>
+    ) : (
+      <article class="prose-page">
+        <p>
+          Tell the story of your business here. Either create an <code>About</code> page in Sanity with this slug, or
+          let the scaffold step fill in this fallback copy from the brief.
+        </p>
+      </article>
+    )
+  }
+
+  {
+    page?.sections?.map((section) => (
+      <SectionBlock {...section} />
+    ))
+  }
+
+  <section class="mt-16 border-t border-[color:var(--color-border)] pt-10">
+    <p class="text-lg text-[color:var(--color-muted)]">Interested in working together?</p>
+    <p class="mt-3 flex flex-wrap gap-3">
+      <CTAButton href="/contact" label="Contact us" variant="accent" />
+      <CTAButton href="/services" label="See services" variant="ghost" />
+    </p>
+  </section>
+</BaseLayout>

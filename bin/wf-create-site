@@ -1,0 +1,17 @@
+#!/usr/bin/env node
+// Thin wrapper around scripts/create-site.mjs — runs the full project-
+// scaffolding pipeline (validate → select → copy → apply → render → smoke).
+// Forwards all argv and the exit code unchanged.
+
+import { spawnSync } from 'node:child_process';
+import { resolve, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const here = dirname(fileURLToPath(import.meta.url));
+const script = resolve(here, '..', 'scripts', 'create-site.mjs');
+
+const result = spawnSync(process.execPath, [script, ...process.argv.slice(2)], {
+  stdio: 'inherit',
+});
+
+process.exit(result.status ?? 1);

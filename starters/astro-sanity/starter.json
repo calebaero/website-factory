@@ -1,0 +1,121 @@
+{
+  "$schema": "../../schemas/starter-manifest.schema.json",
+  "id": "astro-sanity",
+  "displayName": "Astro + Sanity",
+  "archetype": "editable_brochure",
+  "version": "0.1.0",
+  "summary": "CMS-driven small-business website: Astro v6 + TypeScript + Tailwind v4 on the public side, Sanity v5 studio for content. Static builds against Sanity GROQ; no database or visitor auth.",
+  "stack": {
+    "framework": "astro",
+    "frameworkMajor": 6,
+    "language": "typescript",
+    "styling": "tailwind",
+    "stylingMajor": 4,
+    "packageManager": "pnpm",
+    "nodeVersion": "22.x",
+    "cms": "sanity",
+    "cmsMajor": 5
+  },
+  "commands": {
+    "install": "pnpm install",
+    "dev": "pnpm dev",
+    "build": "pnpm build",
+    "preview": "pnpm preview",
+    "check": "pnpm check",
+    "studioDev": "pnpm studio:dev",
+    "studioBuild": "pnpm studio:build",
+    "studioDeploy": "pnpm studio:deploy"
+  },
+  "envVars": {
+    "required": [],
+    "public": [
+      { "name": "PUBLIC_SITE_URL", "purpose": "Canonical site URL (production)" },
+      { "name": "PUBLIC_SANITY_DATASET", "purpose": "Sanity dataset name. Defaults to 'production'." },
+      { "name": "PUBLIC_SANITY_API_VERSION", "purpose": "GROQ API version, pinned to a date ≤ today." },
+      { "name": "PUBLIC_SANITY_STUDIO_BASE_PATH", "purpose": "URL path where the embedded studio is mounted. Defaults to '/studio'." }
+    ],
+    "optional": [
+      { "name": "PUBLIC_SANITY_PROJECT_ID", "purpose": "Sanity project ID. When blank the site falls back to src/content/site.fallback.json and the /studio route is not mounted — this is the no-credentials default so fresh checkouts build green." },
+      { "name": "SANITY_API_READ_TOKEN", "purpose": "Server-only read token for draft previews. Leave blank in production — visitors would see unpublished content." },
+      { "name": "SANITY_PREVIEW_SECRET", "purpose": "Shared secret that a preview URL must carry to unlock draft mode." },
+      { "name": "PUBLIC_CONTACT_ENDPOINT", "purpose": "External form endpoint (Formspree, Getform, Netlify, self-hosted)" },
+      { "name": "PUBLIC_ANALYTICS_SRC", "purpose": "Privacy-first analytics script URL (Plausible/Fathom/Umami)" },
+      { "name": "PUBLIC_ANALYTICS_SITE_ID", "purpose": "Analytics site ID" }
+    ]
+  },
+  "customizationContract": {
+    "siteFallback": "src/content/site.fallback.json",
+    "sanitySchemas": "sanity/schemas/",
+    "sanityStudioConfig": "sanity/sanity.config.ts",
+    "sanityStudioStructure": "sanity/structure.ts",
+    "cmsContentTypes": [
+      { "name": "siteSettings",  "singleton": true,  "route": null,              "purpose": "Brand, contact, hours, social, nav, CTAs, SEO defaults, motion level, feature flags." },
+      { "name": "homePage",      "singleton": true,  "route": "/",               "purpose": "Home hero + section blocks." },
+      { "name": "page",          "singleton": false, "route": "/[slug]",         "purpose": "Flexible CMS-authored pages outside the reserved slug set." },
+      { "name": "service",       "singleton": false, "route": "/services/[slug]","purpose": "Service offering with hero, summary, portable text body, price label, CTA." },
+      { "name": "post",          "singleton": false, "route": "/blog/[slug]",    "purpose": "Blog post with portable text body, author reference, tags, publishedAt." },
+      { "name": "author",        "singleton": false, "route": null,              "purpose": "Post author profile (name, role, avatar, bio)." },
+      { "name": "teamMember",    "singleton": false, "route": "/team",           "purpose": "Team member card on /team." },
+      { "name": "testimonial",   "singleton": false, "route": null,              "purpose": "Testimonial quote, optional avatar + attribution." },
+      { "name": "faqItem",       "singleton": false, "route": "/faq",            "purpose": "Q&A pair (portable-text answer) for the FAQ page and FAQPage JSON-LD." },
+      { "name": "galleryImage",  "singleton": false, "route": "/gallery",        "purpose": "Gallery image with caption, alt, optional categorization." }
+    ],
+    "localContent": {
+      "legalPages": {
+        "privacy": "src/content/pages/privacy.mdx",
+        "terms":   "src/content/pages/terms.mdx"
+      }
+    },
+    "designTokens": "src/styles/tokens.css",
+    "motionLevel": "siteSettings.motionLevel (Sanity) or src/content/site.fallback.json#motionLevel (offline)",
+    "seoDefaults": "siteSettings.seo (Sanity) or src/content/site.fallback.json#seo (offline)",
+    "replaceTokens": [
+      "[REPLACE_WITH_BUSINESS_NAME]",
+      "[REPLACE_WITH_LEGAL_NAME]",
+      "[REPLACE_WITH_TAGLINE]",
+      "[REPLACE_WITH_CITY]",
+      "[REPLACE_WITH_REGION]",
+      "[REPLACE_WITH_EMAIL]",
+      "[REPLACE_WITH_PHONE]",
+      "[REPLACE_WITH_STREET]",
+      "[REPLACE_WITH_POSTAL]"
+    ]
+  },
+  "features": {
+    "supported": [
+      "contact-form",
+      "newsletter-signup",
+      "blog",
+      "events-calendar",
+      "gallery",
+      "search",
+      "map",
+      "press-kit",
+      "media-player",
+      "testimonials",
+      "faq",
+      "multi-language",
+      "analytics",
+      "chat-widget",
+      "listings",
+      "ticketing"
+    ],
+    "disallowed": [
+      "booking",
+      "members-login",
+      "e-commerce",
+      "donations"
+    ]
+  },
+  "offlineMode": {
+    "description": "When PUBLIC_SANITY_PROJECT_ID is blank, the public site runs entirely from src/content/site.fallback.json and the local MDX legal pages. Every page renders without a network round-trip; the /studio route is not mounted. This is the default for fresh checkouts so the first `pnpm dev` and `pnpm build` succeed without any Sanity credentials.",
+    "fallbackProfile": "src/content/site.fallback.json",
+    "indicator": "SiteProfile.source === 'fallback'"
+  },
+  "hosting": {
+    "default": "vercel",
+    "alsoSupported": ["netlify", "cloudflare-pages"],
+    "staticOnly": true,
+    "notes": "Astro `output: 'static'` — all pages are pre-rendered at build time from Sanity GROQ. A webhook from Sanity → host triggers a rebuild on publish. The embedded studio at /studio is a client-only SPA served from the same static origin."
+  }
+}

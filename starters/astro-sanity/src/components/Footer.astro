@@ -1,0 +1,86 @@
+---
+import type { SiteProfile } from '../lib/site';
+import { socialLinksFor } from '../lib/site';
+
+interface Props {
+  site: SiteProfile;
+}
+
+const { site } = Astro.props;
+const year = new Date().getFullYear();
+const columns = site.nav.footer.columns;
+const socials = socialLinksFor(site);
+---
+
+<footer class="mt-24 border-t border-[color:var(--color-border)] bg-[color:var(--color-surface)]">
+  <div class="container-page py-12">
+    <div class="grid gap-10 md:grid-cols-4">
+      <div>
+        <p class="text-base font-semibold">{site.business.name}</p>
+        <p class="mt-3 max-w-xs text-sm leading-relaxed text-[color:var(--color-muted)]">
+          {site.business.shortDescription}
+        </p>
+        {
+          site.contact.email && (
+            <p class="mt-4 text-sm">
+              <a href={`mailto:${site.contact.email}`} class="text-[color:var(--color-text)] no-underline hover:underline">
+                {site.contact.email}
+              </a>
+            </p>
+          )
+        }
+        {
+          site.contact.phone && (
+            <p class="mt-1 text-sm text-[color:var(--color-muted)]">{site.contact.phone}</p>
+          )
+        }
+      </div>
+
+      {
+        columns.map((col) => (
+          <nav aria-label={col.heading}>
+            <p class="text-sm font-semibold uppercase tracking-wide text-[color:var(--color-muted)]">
+              {col.heading}
+            </p>
+            <ul class="mt-3 space-y-2">
+              {col.links.map((link) => (
+                <li>
+                  <a
+                    href={link.href}
+                    class="text-sm text-[color:var(--color-text)] no-underline hover:underline"
+                    rel={link.external ? 'noopener noreferrer' : undefined}
+                    target={link.external ? '_blank' : undefined}
+                  >
+                    {link.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ))
+      }
+    </div>
+
+    {
+      socials.length > 0 && (
+        <div class="mt-10 flex flex-wrap items-center gap-4 border-t border-[color:var(--color-border)] pt-6">
+          <span class="text-sm text-[color:var(--color-muted)]">Follow us:</span>
+          {socials.map((s) => (
+            <a
+              href={s.url}
+              class="text-sm capitalize text-[color:var(--color-text)] no-underline hover:underline"
+              rel="noopener noreferrer"
+              target="_blank"
+            >
+              {s.platform}
+            </a>
+          ))}
+        </div>
+      )
+    }
+
+    <p class="mt-8 text-xs text-[color:var(--color-muted)]">
+      © {year} {site.business.legalName || site.business.name}. All rights reserved.
+    </p>
+  </div>
+</footer>

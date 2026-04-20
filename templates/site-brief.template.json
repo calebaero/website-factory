@@ -1,0 +1,100 @@
+{
+  "$schema": "../schemas/site-brief.schema.json",
+  "briefVersion": "1.0.0",
+  "clientSlug": "",
+  "createdAt": "",
+
+  "businessName": "",
+  "businessDescription": "",
+  "targetAudience": "",
+  "websiteGoal": "",
+
+  "pagesRequired": [
+    { "slug": "home",    "title": "Home",    "purpose": "", "priority": "must-have" },
+    { "slug": "about",   "title": "About",   "purpose": "", "priority": "must-have" },
+    { "slug": "contact", "title": "Contact", "purpose": "", "priority": "must-have" }
+  ],
+  "contentSectionsPerPage": {
+    "home": ["hero", "intro", "primary-cta"],
+    "about": ["story", "team"],
+    "contact": ["form", "location"]
+  },
+
+  "brandColors": {
+    "primary": "",
+    "secondary": "",
+    "accent": "",
+    "background": "",
+    "text": "",
+    "neutrals": [],
+    "notes": ""
+  },
+  "typographyPreferences": {
+    "heading": "",
+    "body": "",
+    "mono": "",
+    "scale": "comfortable",
+    "notes": ""
+  },
+  "designStyle": "minimalist",
+  "toneOfVoice": "professional",
+
+  "imagesLogoAvailability": {
+    "logo": {
+      "status": "needs-creation",
+      "source": "",
+      "formats": [],
+      "notes": ""
+    },
+    "images": {
+      "status": "needs-stock",
+      "source": "",
+      "count": 0,
+      "notes": ""
+    },
+    "brandGuidelinesUrl": ""
+  },
+
+  "requiredFeatures": [
+    "contact-form"
+  ],
+
+  "technologyStackPreference": "no-preference",
+  "hostingPlatform": "no-preference",
+
+  "animationLevel": "subtle",
+  "interactiveElements": [],
+
+  "primaryCTA": {
+    "label": "",
+    "kind": "contact",
+    "target": "/contact"
+  },
+  "serviceArea": {
+    "scope": "local",
+    "regions": [],
+    "notes": ""
+  },
+  "seoKeywords": [],
+  "legalPages": ["privacy-policy"],
+  "integrations": [],
+
+  "cmsPreference": "none",
+  "contentSource": "client-provided",
+  "dataComplexity": "static",
+
+  "ticketingNeeds": {
+    "enabled": false,
+    "platform": "none",
+    "modelsLink": "",
+    "notes": ""
+  },
+  "listingNeeds": {
+    "enabled": false
+  },
+
+  "previewOnly": false,
+  "publishMode": "preview",
+
+  "notes": ""
+}

@@ -1,0 +1,141 @@
+{
+  "$schema": "../../schemas/site-brief.schema.json",
+  "briefVersion": "1.0.0",
+  "clientSlug": "stillwater-hall",
+  "createdAt": "2026-04-19T10:15:00-04:00",
+
+  "businessName": "Stillwater Hall",
+  "businessDescription": "A 300-capacity independent music venue in Asheville, NC. Stillwater Hall books touring indie, folk, and rock acts four-to-five nights a week, and runs a small craft bar and kitchen. The room is known for its listening-room acoustics and hand-built stage.",
+  "targetAudience": "Music-going locals (25–55) in Western North Carolina plus touring fans who follow specific artists. Secondary: promoters and booking agents looking to route a small-market date.",
+  "websiteGoal": "Fill the room on weekends — convert visitors into ticket buyers for upcoming shows while giving touring acts and agents a professional, easy way to see the venue and submit booking requests.",
+
+  "pagesRequired": [
+    { "slug": "home",     "title": "Home",          "purpose": "Show what's on this week, drive ticket clicks.",            "priority": "must-have" },
+    { "slug": "shows",    "title": "Upcoming Shows","purpose": "Full calendar with ticket links and show details.",         "priority": "must-have" },
+    { "slug": "show",     "title": "Show Detail",   "purpose": "Dynamic per-show page with lineup, time, tickets, audio.",  "priority": "must-have" },
+    { "slug": "venue",    "title": "The Venue",     "purpose": "Room specs, photos, seating map, FAQ.",                     "priority": "must-have" },
+    { "slug": "food-drink","title": "Food & Drink", "purpose": "Menu for the in-house bar and kitchen.",                    "priority": "should-have" },
+    { "slug": "book",     "title": "Book the Room", "purpose": "For touring acts/agents — form, tech specs, past acts.",    "priority": "must-have" },
+    { "slug": "about",    "title": "About",         "purpose": "Story of the venue, owners, and neighborhood.",             "priority": "should-have" },
+    { "slug": "contact",  "title": "Contact",       "purpose": "Hours, directions, press, general contact.",                "priority": "must-have" }
+  ],
+  "contentSectionsPerPage": {
+    "home":       ["hero-next-show", "this-week", "room-photo-strip", "newsletter", "primary-cta"],
+    "shows":      ["filter-bar", "show-grid", "subscribe-to-calendar"],
+    "show":       ["hero-poster", "lineup", "tickets", "audio-previews", "venue-info", "related-shows"],
+    "venue":      ["room-hero", "specs", "seating-map", "gallery", "faq"],
+    "food-drink": ["menu-food", "menu-drinks", "hours"],
+    "book":       ["pitch", "tech-pack-download", "past-acts", "booking-form"],
+    "about":      ["story", "team", "press", "neighborhood"],
+    "contact":    ["map", "directions", "hours", "contact-form"]
+  },
+
+  "brandColors": {
+    "primary":    "#1A1613",
+    "secondary":  "#F4EAD5",
+    "accent":     "#E4572E",
+    "background": "#0E0B09",
+    "text":       "#F4EAD5",
+    "neutrals":   ["#2A2320", "#6B5F55", "#A89A8C"],
+    "notes": "Dark, moody, warm — matches the room at showtime. Accent orange used sparingly for CTAs and active states."
+  },
+  "typographyPreferences": {
+    "heading": "A condensed display serif — think tour-poster lettering. Recoleta Alt or similar.",
+    "body":    "A clean, slightly warm humanist sans like Inter or Söhne.",
+    "mono":    "JetBrains Mono for showtimes and set times.",
+    "scale":   "comfortable",
+    "notes":   "Open to suggestions — prioritize print-poster feel for headings."
+  },
+  "designStyle": "editorial",
+  "toneOfVoice": "warm",
+
+  "imagesLogoAvailability": {
+    "logo": {
+      "status": "provided",
+      "source": "client Google Drive: 'Stillwater Brand/Logo' — has SVG and PNG variants, light and dark.",
+      "formats": ["svg", "png"],
+      "notes": "Wordmark + a separate stacked mark with a small water-droplet glyph. Use wordmark in nav."
+    },
+    "images": {
+      "status": "partial",
+      "source": "~400 show photos in client Google Drive ('Stillwater Show Archive'). No room-empty hero shots — will need a photo day.",
+      "count": 400,
+      "notes": "Priority: schedule one photo day for room-empty interior + a team portrait."
+    },
+    "brandGuidelinesUrl": ""
+  },
+
+  "requiredFeatures": [
+    "events-calendar",
+    "ticketing",
+    "gallery",
+    "newsletter-signup",
+    "contact-form",
+    "media-player",
+    "map",
+    "analytics"
+  ],
+
+  "technologyStackPreference": "nextjs",
+  "hostingPlatform": "vercel",
+
+  "animationLevel": "moderate",
+  "interactiveElements": [
+    "hover-effects",
+    "scroll-animations",
+    "audio-players",
+    "lightbox",
+    "sticky-nav"
+  ],
+
+  "primaryCTA": {
+    "label": "See this week's shows",
+    "kind": "buy-tickets",
+    "target": "/shows"
+  },
+  "serviceArea": {
+    "scope": "regional",
+    "regions": ["Asheville, NC", "Western North Carolina", "Upstate SC", "East TN"],
+    "notes": "Most walk-up traffic is Asheville metro; touring-fan traffic is the region."
+  },
+  "seoKeywords": [
+    "Asheville live music",
+    "Asheville music venue",
+    "indie shows Asheville",
+    "listening room Asheville",
+    "Asheville concert tickets",
+    "book a show Asheville"
+  ],
+  "legalPages": ["privacy-policy", "accessibility-statement"],
+  "integrations": [
+    { "service": "dice",            "purpose": "Primary ticketing — deep-link into DICE event pages.", "credentialsOwner": "client" },
+    { "service": "mailchimp",       "purpose": "Newsletter list for show announcements.",               "credentialsOwner": "client" },
+    { "service": "google-maps",     "purpose": "Embedded map + directions on contact page.",            "credentialsOwner": "agency" },
+    { "service": "spotify",         "purpose": "Per-artist audio previews on show-detail pages.",       "credentialsOwner": "agency" },
+    { "service": "instagram-feed",  "purpose": "Latest posts strip on home page.",                      "credentialsOwner": "client" },
+    { "service": "plausible",       "purpose": "Privacy-friendly analytics.",                           "credentialsOwner": "agency" }
+  ],
+  "cmsPreference": "sanity",
+  "contentSource": "mixed",
+  "dataComplexity": "medium-catalog",
+
+  "ticketingNeeds": {
+    "enabled": true,
+    "platform": "dice",
+    "modelsLink": "deep-link",
+    "notes": "All ticket sales happen on DICE; site should never hold PII or process payment. Deep-link per-show."
+  },
+  "listingNeeds": {
+    "enabled": true,
+    "kind": "events",
+    "source": "manual-cms",
+    "estimatedCount": 200,
+    "updateFrequency": "weekly",
+    "notes": "Booker enters shows in Sanity. Past-show archive grows ~200/year."
+  },
+
+  "previewOnly": false,
+  "publishMode": "production",
+
+  "notes": "Client is print-forward — reference their past show posters when choosing display type. They explicitly do not want a generic 'entertainment venue' look. Accessibility matters; room has step-free access and they want that visible."
+}

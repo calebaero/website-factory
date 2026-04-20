@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Gallery placeholder 4">
+  <defs>
+    <linearGradient id="g4" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0%" stop-color="#064e3b"/>
+      <stop offset="100%" stop-color="#065f46"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#g4)"/>
+  <g fill="#ecfccb" opacity="0.85">
+    <circle cx="180" cy="210" r="48"/>
+    <circle cx="360" cy="280" r="72"/>
+    <circle cx="560" cy="200" r="52"/>
+    <circle cx="680" cy="330" r="38"/>
+  </g>
+  <rect x="0" y="440" width="800" height="160" fill="#022c22" opacity="0.65"/>
+  <text x="40" y="560" font-family="system-ui,-apple-system,sans-serif" font-size="20" fill="#d1fae5" opacity="0.85">Gallery placeholder 04</text>
+</svg>

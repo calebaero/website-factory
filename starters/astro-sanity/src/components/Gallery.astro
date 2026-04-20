@@ -1,0 +1,59 @@
+---
+import SanityImage from './SanityImage.astro';
+import type { SanityImageAsset } from '../lib/images';
+
+interface GalleryItem {
+  _id?: string;
+  caption?: string;
+  image?: SanityImageAsset | null;
+  featured?: boolean;
+}
+
+interface Props {
+  items: GalleryItem[];
+  heading?: string;
+  lead?: string;
+}
+
+const { items, heading, lead } = Astro.props;
+---
+
+<section class="flex flex-col gap-8">
+  {
+    (heading || lead) && (
+      <header class="flex flex-col gap-3">
+        {heading && <h2>{heading}</h2>}
+        {lead && (
+          <p class="max-w-2xl text-lg leading-relaxed text-[color:var(--color-muted)]">{lead}</p>
+        )}
+      </header>
+    )
+  }
+
+  <ul role="list" class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+    {
+      items.map((item, index) => (
+        <li class="overflow-hidden rounded-[var(--radius-lg)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)]">
+          <figure class="flex h-full flex-col">
+            <div class="aspect-[4/3] overflow-hidden">
+              <SanityImage
+                image={item.image}
+                width={800}
+                height={600}
+                priority={index < 3}
+                sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+                aspectRatio="4 / 3"
+                class="h-full w-full object-cover"
+              />
+            </div>
+            {item.caption && (
+              <figcaption class="px-4 py-3 text-sm text-[color:var(--color-muted)]">
+                {item.caption}
+              </figcaption>
+            )}
+          </figure>
+        </li>
+      ))
+    }
+  </ul>
+</section>

@@ -1,0 +1,33 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
+import PageHeader from '../components/PageHeader.astro';
+import Gallery from '../components/Gallery.astro';
+import { breadcrumbJsonLd } from '../lib/structured-data';
+
+const items = (await getCollection('gallery'))
+  .map((entry) => entry.data)
+  .sort((a, b) => a.order - b.order);
+
+const trail = [
+  { name: 'Home', href: '/' },
+  { name: 'Gallery', href: '/gallery' },
+];
+---
+
+<BaseLayout
+  title="Gallery"
+  description="A selection of recent projects and work we're proud of."
+  jsonLd={[breadcrumbJsonLd({ siteUrl: Astro.site ?? new URL('https://example.com'), trail })]}
+>
+  <Breadcrumb trail={trail} />
+
+  <PageHeader
+    eyebrow="Selected work"
+    title="Gallery"
+    lead="A visual sample of recent projects. Captions describe the context; click through on a project page for details."
+  />
+
+  <Gallery items={items} />
+</BaseLayout>

@@ -1,0 +1,96 @@
+{
+  "business": {
+    "name": "[REPLACE_WITH_BUSINESS_NAME]",
+    "legalName": "[REPLACE_WITH_LEGAL_NAME]",
+    "tagline": "[REPLACE_WITH_TAGLINE]",
+    "shortDescription": "A short one-sentence description of the business, 120–160 characters, used for the site's default meta description.",
+    "foundingYear": 2020,
+    "logo": {
+      "light": "/logo-light.svg",
+      "dark": "/logo-dark.svg",
+      "alt": "[REPLACE_WITH_BUSINESS_NAME] logo"
+    }
+  },
+  "contact": {
+    "email": "[REPLACE_WITH_EMAIL]",
+    "phone": "[REPLACE_WITH_PHONE]",
+    "address": {
+      "street": "[REPLACE_WITH_STREET]",
+      "locality": "[REPLACE_WITH_CITY]",
+      "region": "[REPLACE_WITH_REGION]",
+      "postalCode": "[REPLACE_WITH_POSTAL]",
+      "country": "US"
+    },
+    "hours": [
+      { "days": "Mon–Fri", "open": "09:00", "close": "17:00" }
+    ]
+  },
+  "social": {
+    "instagram": "",
+    "facebook": "",
+    "linkedin": "",
+    "twitter": "",
+    "youtube": "",
+    "github": ""
+  },
+  "serviceArea": {
+    "scope": "local",
+    "cities": ["[REPLACE_WITH_CITY]"],
+    "regions": ["[REPLACE_WITH_REGION]"]
+  },
+  "seo": {
+    "defaultTitleFormat": "{page} — {business}",
+    "homeTitleFormat": "{business}: {tagline}",
+    "defaultOgImage": "/og-image.png",
+    "locale": "en_US",
+    "twitterHandle": ""
+  },
+  "nav": {
+    "primary": [
+      { "label": "Home",     "href": "/" },
+      { "label": "About",    "href": "/about" },
+      { "label": "Services", "href": "/services" },
+      { "label": "FAQ",      "href": "/faq" },
+      { "label": "Contact",  "href": "/contact" }
+    ],
+    "footer": {
+      "columns": [
+        {
+          "heading": "Explore",
+          "links": [
+            { "label": "Home",     "href": "/" },
+            { "label": "About",    "href": "/about" },
+            { "label": "Services", "href": "/services" },
+            { "label": "Gallery",  "href": "/gallery" }
+          ]
+        },
+        {
+          "heading": "Connect",
+          "links": [
+            { "label": "Contact",  "href": "/contact" },
+            { "label": "FAQ",      "href": "/faq" }
+          ]
+        },
+        {
+          "heading": "Legal",
+          "links": [
+            { "label": "Privacy",  "href": "/privacy" },
+            { "label": "Terms",    "href": "/terms" }
+          ]
+        }
+      ]
+    }
+  },
+  "cta": {
+    "primary":   { "label": "Get a Quote",    "href": "/contact" },
+    "secondary": { "label": "See Services",   "href": "/services" }
+  },
+  "features": {
+    "gallery": true,
+    "faq": true,
+    "testimonials": true,
+    "newsletter": false,
+    "map": true
+  },
+  "motionLevel": "subtle"
+}
