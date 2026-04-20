@@ -72,8 +72,8 @@
     "ticketing": {
       "description": "Ticket purchase flow.",
       "support": {
-        "brochure":          { "level": "supported-with-caveat",  "implementation": "External deep-link only (DICE, Eventbrite)", "caveat": "No on-site purchase. If the client wants embedded checkout, use app_lite." },
-        "editable_brochure": { "level": "supported-with-caveat",  "implementation": "External deep-link from Sanity event doc",    "caveat": "Same — no on-site purchase." },
+        "brochure":          { "level": "unsupported",            "reason": "brochure disallows the 'ticketing' feature. An external deep-link to a ticketing provider is a regular external link and does not need to be declared as a brief feature." },
+        "editable_brochure": { "level": "supported-with-caveat",  "implementation": "External deep-link from Sanity event doc",    "caveat": "No on-site purchase. For embedded checkout, use app_lite." },
         "app_lite":          { "level": "supported",              "implementation": "Stripe Checkout (requires payment extension) or deep-link" }
       },
       "forcesArchetype": null,
@@ -132,12 +132,12 @@
     "donations": {
       "description": "On-site donations (one-time or recurring).",
       "support": {
-        "brochure":          { "level": "supported-with-caveat",  "implementation": "External link to donate flow (Stripe/PayPal hosted)", "caveat": "No on-site donation form." },
-        "editable_brochure": { "level": "supported-with-caveat",  "implementation": "External link managed in Sanity",                       "caveat": "Same — external only." },
+        "brochure":          { "level": "unsupported", "reason": "brochure disallows the 'donations' feature. An external donate link is a regular external link and does not need to be declared as a brief feature." },
+        "editable_brochure": { "level": "unsupported", "reason": "editable_brochure disallows the 'donations' feature. An external donate link is a regular external link and does not need to be declared as a brief feature." },
         "app_lite":          { "level": "supported",              "implementation": "Stripe extension point + Supabase donation log" }
       },
-      "forcesArchetype": null,
-      "requires": []
+      "forcesArchetype": "app_lite",
+      "requires": ["data", "payment"]
     },
     "press-kit": {
       "description": "Downloadable press assets + boilerplate copy.",
@@ -213,6 +213,7 @@
   "forcingRules": [
     { "feature": "members-login", "archetype": "app_lite" },
     { "feature": "e-commerce",    "archetype": "app_lite" },
+    { "feature": "donations",     "archetype": "app_lite" },
     { "feature": "booking",       "archetype": "app_lite" },
     { "feature": "events-calendar", "archetype": "editable_brochure", "note": "Escalates to app_lite only if combined with another app_lite-forcing feature." }
   ]

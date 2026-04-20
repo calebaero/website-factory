@@ -55,7 +55,7 @@
         "@astrojs/sitemap",
         "@sanity/client",
         "@sanity/image-url",
-        "astro-portabletext"
+        "@portabletext/to-html"
       ],
       "optionalLibraries": [
         "pagefind",
@@ -76,7 +76,7 @@
       "language": "typescript",
       "styling": "tailwind",
       "packageManager": "pnpm",
-      "nodeVersion": "20.x",
+      "nodeVersion": "22.x",
       "rendering": "hybrid",
       "runtimeTargets": ["vercel", "netlify", "cloudflare"],
       "requiredLibraries": [

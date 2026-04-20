@@ -151,22 +151,20 @@
     "indicator": "locals.adapters.data.kind === 'memory'"
   },
   "briefFields": {
-    "describes": "Which site-brief / site-plan fields this starter consumes. The build-site skill maps these into the starter during scaffolding.",
+    "describes": "Which site-brief / site-plan fields this starter consumes. Names match schemas/site-brief.schema.json exactly; apply-brief.mjs reads these as top-level flat keys.",
     "siteBrief": [
-      "business.name",
-      "business.tagline",
-      "business.shortDescription",
-      "business.serviceArea",
-      "contact.email",
-      "contact.phone",
-      "contact.address",
-      "contact.hours",
-      "social",
-      "seo.locale",
-      "seo.twitterHandle",
-      "audience",
-      "tone",
-      "desiredFeatures"
+      "businessName",
+      "businessDescription",
+      "websiteGoal",
+      "toneOfVoice",
+      "serviceArea",
+      "pagesRequired",
+      "primaryCTA",
+      "brandColors",
+      "animationLevel",
+      "requiredFeatures",
+      "legalPages",
+      "imagesLogoAvailability"
     ],
     "sitePlan": [
       "featuresEnabled",
@@ -184,8 +182,8 @@
   },
   "hosting": {
     "default": "vercel",
-    "alsoSupported": ["netlify", "cloudflare-pages", "node"],
+    "alsoSupported": ["netlify", "cloudflare-pages"],
     "staticOnly": false,
-    "notes": "SvelteKit with @sveltejs/adapter-auto. Detects the host at build time; swap to @sveltejs/adapter-vercel (optional dep) for edge fine-tuning. Server routes (form action, webhook, sitemap) require a server runtime — purely static hosting is not supported."
+    "notes": "SvelteKit with @sveltejs/adapter-auto. Vercel / Netlify / Cloudflare Pages are detected at build time and use the bundled adapter-vercel (or equivalent). Standalone-Node hosting is not shipped — it needs @sveltejs/adapter-node added as a dep and adapter-auto swapped out. Server routes (form action, webhook, sitemap) require a server runtime — purely static hosting is not supported."
   }
 }

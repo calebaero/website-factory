@@ -219,20 +219,29 @@ function patchSiteProfile() {
   changes.push({ file: paths.relPath, kind: 'site-profile', detail: 'patched' });
 }
 
+// Only kinds whose target is stable across every shipped starter + business
+// vertical get a hardcoded fallback. Archetype-dependent kinds
+// (ARCHETYPE_DEPENDENT_CTA_KINDS below) require either an explicit
+// brief.primaryCTA.target or a human pass in the build-site skill — a wrong
+// guess (buy-tickets → /events for a music venue that actually wants /shows)
+// is worse than no guess.
 function ctaKindToTarget(kind) {
   switch (kind) {
-    case 'contact': return '/contact';
+    case 'contact':
     case 'book':
     case 'rsvp':
     case 'request-quote': return '/contact';
-    case 'buy-tickets': return '/events';
-    case 'browse-listings': return '/listings';
     case 'subscribe': return '/#newsletter';
     case 'directions': return '/contact#map';
-    case 'donate': return '/donate';
     default: return null;
   }
 }
+
+const ARCHETYPE_DEPENDENT_CTA_KINDS = new Set([
+  'buy-tickets',
+  'browse-listings',
+  'donate',
+]);
 
 // ---------- patch the tokens.css brand colors ----------
 
@@ -388,16 +397,33 @@ function collectTodos() {
     });
   }
 
-  // CTA — if target is an anchor-only or unclear, flag for build-time validation
-  if (brief.primaryCTA && brief.primaryCTA.kind === 'other') {
-    todos.push({
-      id: 'cta-review',
-      phase: 'build',
-      category: 'content',
-      priority: 'must-have',
-      summary: `Primary CTA kind is "other" — choose an explicit target route before launch.`,
-      source: { kind: 'brief', field: 'primaryCTA.kind' },
-    });
+  // CTA target review — the script only auto-resolves kinds whose target is
+  // stable across every starter (contact / subscribe / directions). For
+  // kind='other' or archetype-dependent kinds without an explicit target, the
+  // build skill picks a vertical-appropriate route (music-venue → /shows,
+  // e-comm → /shop, etc.).
+  if (brief.primaryCTA) {
+    const kind = brief.primaryCTA.kind;
+    const hasExplicitTarget = typeof brief.primaryCTA.target === 'string' && brief.primaryCTA.target.trim();
+    if (kind === 'other') {
+      todos.push({
+        id: 'cta-review',
+        phase: 'build',
+        category: 'content',
+        priority: 'must-have',
+        summary: `Primary CTA kind is "other" — choose an explicit target route before launch.`,
+        source: { kind: 'brief', field: 'primaryCTA.kind' },
+      });
+    } else if (ARCHETYPE_DEPENDENT_CTA_KINDS.has(kind) && !hasExplicitTarget) {
+      todos.push({
+        id: 'cta-review',
+        phase: 'build',
+        category: 'content',
+        priority: 'must-have',
+        summary: `Primary CTA kind "${kind}" has no explicit target — pick an archetype-appropriate route (e.g. /shows, /shop, /donate) before launch.`,
+        source: { kind: 'brief', field: 'primaryCTA.target' },
+      });
+    }
   }
 }
 

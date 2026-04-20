@@ -65,7 +65,6 @@
       ],
       "featureCaveats": {
         "blog": "Markdown/MDX files only; no non-technical-editor workflow.",
-        "ticketing": "External deep-link is fine; embedded ticketing is not.",
         "search": "Static search only (Pagefind-class). No server-side search."
       },
       "hostingDefault": "vercel",
@@ -138,7 +137,8 @@
         "chat-widget",
         "events-calendar",
         "listings",
-        "search"
+        "search",
+        "ticketing"
       ],
       "disallowedFeatures": [
         "booking",
