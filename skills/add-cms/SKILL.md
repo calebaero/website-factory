@@ -3,7 +3,7 @@ name: add-cms
 description: Conditionally wire the CMS / data layer for a scaffolded and built site. No-op for brochure; for editable_brochure it prepares Sanity (studio schemas, seed documents, CORS + env scaffolding, token scopes); for app_lite it prepares Supabase (migrations check, RLS verification, env scaffolding, seed helpers) and optionally Sanity when the plan requests it. Never commits secrets; writes a host-specific setup document when credentials are missing and leaves the site in its working offline mode.
 argument-hint: [site-dir]
 disable-model-invocation: true
-allowed-tools: Read, Write, Edit, Glob, Grep, Bash(mkdir:*), Bash(ls:*), Bash(cat:*), Bash(pnpm -C:*), Bash(node scripts/render-manifest.mjs:*), Bash(node scripts/smoke-check.mjs:*), Bash(./bin/wf-render-manifest:*), Bash(./bin/wf-smoke-check:*)
+allowed-tools: Read, Write, Edit, Glob, Grep, Bash(mkdir:*), Bash(ls:*), Bash(cat:*), Bash(pnpm -C:*), Bash(node ${CLAUDE_PLUGIN_ROOT}/scripts/render-manifest.mjs:*), Bash(node ${CLAUDE_PLUGIN_ROOT}/scripts/smoke-check.mjs:*), Bash(${CLAUDE_PLUGIN_ROOT}/bin/wf-render-manifest:*), Bash(${CLAUDE_PLUGIN_ROOT}/bin/wf-smoke-check:*)
 ---
 
 # add-cms
@@ -126,7 +126,7 @@ Search the project tree for likely secret values that may have been pasted by mi
 ### 4 — Re-render artifacts
 
 ```bash
-./bin/wf-render-manifest --project <site-dir>
+${CLAUDE_PLUGIN_ROOT}/bin/wf-render-manifest --project <site-dir>
 ```
 
 The manifest now reflects whatever CMS flags, env requirements, and todos this skill added.
@@ -134,7 +134,7 @@ The manifest now reflects whatever CMS flags, env requirements, and todos this s
 ### 5 — Smoke check
 
 ```bash
-./bin/wf-smoke-check --project <site-dir>
+${CLAUDE_PLUGIN_ROOT}/bin/wf-smoke-check --project <site-dir>
 ```
 
 Exit `0` expected. A CMS-wiring pass should not regress the smoke-check; if it does, investigate before marking complete.

@@ -3,7 +3,7 @@ name: run
 description: "Top-level orchestrator that chains the full website-factory pipeline for one project. Runs validate-brief → plan-site → scaffold-site → build-site → add-cms → qa-site → deploy-preview in order, stopping at the first blocked phase. Stops at preview-ready by default; only calls publish-site when the operator explicitly opts in with --publish and passes the confirmation gate. Resumable — re-running picks up at the first non-complete phase."
 argument-hint: "[site-or-brief-path] [--publish] [--from=<phase>] [--stop-after=<phase>] [--dry-run]"
 disable-model-invocation: true
-allowed-tools: Read, Write, Bash(mkdir:*), Bash(ls:*), Bash(cat:*), Bash(./bin/wf-create-site:*), Bash(./bin/wf-select-archetype:*), Bash(./bin/wf-validate-brief:*), Bash(./bin/wf-apply-brief:*), Bash(./bin/wf-render-manifest:*), Bash(./bin/wf-smoke-check:*)
+allowed-tools: Read, Write, Bash(mkdir:*), Bash(ls:*), Bash(cat:*), Bash(${CLAUDE_PLUGIN_ROOT}/bin/wf-create-site:*), Bash(${CLAUDE_PLUGIN_ROOT}/bin/wf-select-archetype:*), Bash(${CLAUDE_PLUGIN_ROOT}/bin/wf-validate-brief:*), Bash(${CLAUDE_PLUGIN_ROOT}/bin/wf-apply-brief:*), Bash(${CLAUDE_PLUGIN_ROOT}/bin/wf-render-manifest:*), Bash(${CLAUDE_PLUGIN_ROOT}/bin/wf-smoke-check:*)
 ---
 
 # run

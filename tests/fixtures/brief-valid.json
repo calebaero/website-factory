@@ -11,7 +11,7 @@
   ],
   "designStyle": "corporate",
   "toneOfVoice": "professional",
-  "technologyStackPreference": "nextjs",
+  "technologyStackPreference": "astro",
   "hostingPlatform": "vercel",
   "publishMode": "preview"
 }

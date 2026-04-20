@@ -162,6 +162,29 @@ test('resolveWorkspaceRoot: flag beats env beats default', () => {
   }
 });
 
+test('resolveWorkspaceRoot: falls back to plugin.json userConfig default', () => {
+  const prior = process.env.WEBSITE_FACTORY_WORKSPACE_ROOT;
+  try {
+    delete process.env.WEBSITE_FACTORY_WORKSPACE_ROOT;
+    const root = mod.resolveWorkspaceRoot({});
+    // plugin.json#userConfig.default_workspace_root.default = "~/websites"
+    assert.ok(root.endsWith('/websites'),
+      `expected resolved root to end with /websites, got ${root}`);
+    assert.ok(!root.startsWith('~'),
+      `expected tilde to be expanded, got ${root}`);
+  } finally {
+    if (prior !== undefined) process.env.WEBSITE_FACTORY_WORKSPACE_ROOT = prior;
+  }
+});
+
+test('readUserConfigDefault: returns null for unknown key', () => {
+  assert.equal(mod.readUserConfigDefault('no_such_key'), null);
+});
+
+test('readUserConfigDefault: returns default for known key', () => {
+  assert.equal(mod.readUserConfigDefault('default_package_manager'), 'pnpm');
+});
+
 // ---------- starter manifest reader ----------
 
 test('readStarterManifest: reads astro-brochure', () => {

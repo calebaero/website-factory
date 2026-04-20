@@ -58,4 +58,4 @@ Run through this before writing `sites/<client-slug>/site-brief.json`. If any it
 
 ## Final gate
 
-- [ ] Running `./bin/wf-validate-brief sites/<client-slug>/site-brief.json` exits `0` with zero errors and zero warnings. If it exits `1`, fix before declaring the skill complete.
+- [ ] Running `${CLAUDE_PLUGIN_ROOT}/bin/wf-validate-brief sites/<client-slug>/site-brief.json` exits `0` with zero errors and zero warnings. If it exits `1`, fix before declaring the skill complete.

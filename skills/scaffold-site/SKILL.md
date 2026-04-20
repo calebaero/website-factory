@@ -3,7 +3,7 @@ name: scaffold-site
 description: Take a validated site-brief (or site-plan) and stand up the project directory under the workspace root — copy the correct starter, write the marker file, apply brief-driven patches, and emit the site-manifest / content-seed / design-tokens / build-status artifacts. A thin orchestrator around scripts/create-site.mjs; does not generate page code or upgrade placeholder copy — that is build-site's job.
 argument-hint: [path-to-site-brief-or-site-plan]
 disable-model-invocation: true
-allowed-tools: Read, Write, Bash(mkdir:*), Bash(node scripts/create-site.mjs:*), Bash(node scripts/select-archetype.mjs:*), Bash(node scripts/validate-brief.mjs:*), Bash(./bin/wf-create-site:*), Bash(./bin/wf-select-archetype:*), Bash(./bin/wf-validate-brief:*), Bash(./bin/wf-smoke-check:*), Bash(./bin/wf-apply-brief:*), Bash(./bin/wf-render-manifest:*)
+allowed-tools: Read, Write, Bash(mkdir:*), Bash(node ${CLAUDE_PLUGIN_ROOT}/scripts/create-site.mjs:*), Bash(node ${CLAUDE_PLUGIN_ROOT}/scripts/select-archetype.mjs:*), Bash(node ${CLAUDE_PLUGIN_ROOT}/scripts/validate-brief.mjs:*), Bash(${CLAUDE_PLUGIN_ROOT}/bin/wf-create-site:*), Bash(${CLAUDE_PLUGIN_ROOT}/bin/wf-select-archetype:*), Bash(${CLAUDE_PLUGIN_ROOT}/bin/wf-validate-brief:*), Bash(${CLAUDE_PLUGIN_ROOT}/bin/wf-smoke-check:*), Bash(${CLAUDE_PLUGIN_ROOT}/bin/wf-apply-brief:*), Bash(${CLAUDE_PLUGIN_ROOT}/bin/wf-render-manifest:*)
 ---
 
 # scaffold-site
@@ -21,7 +21,7 @@ Creates the on-disk project for a validated brief (or plan). Copies the correct 
 | Argument | `[path]` — either a `site-brief.json` or a `site-plan.json`. Optional; defaults to the most recently-modified `sites/*/site-plan.json`, then `sites/*/site-brief.json`. |
 | Schemas | [`../../schemas/site-brief.schema.json`](../../schemas/site-brief.schema.json), [`../../schemas/site-plan.schema.json`](../../schemas/site-plan.schema.json). |
 | Configs | [`../../config/archetypes.json`](../../config/archetypes.json), [`../../config/stack-policies.json`](../../config/stack-policies.json), [`../../config/feature-matrix.json`](../../config/feature-matrix.json). |
-| Runtime | [`../../bin/wf-create-site`](../../bin/wf-create-site) — the orchestrator this skill invokes. |
+| Runtime | [`../.${CLAUDE_PLUGIN_ROOT}/bin/wf-create-site`](../.${CLAUDE_PLUGIN_ROOT}/bin/wf-create-site) — the orchestrator this skill invokes. |
 | Reference skills | [`archetype-selection`](../archetype-selection/SKILL.md) (only when input is a brief and the planner has not run). |
 
 ## Outputs
@@ -59,7 +59,7 @@ The skill does not write anywhere else. Brief/plan files in `sites/<client-slug>
 **Brief input:**
 
 ```bash
-./bin/wf-validate-brief <brief-path>
+${CLAUDE_PLUGIN_ROOT}/bin/wf-validate-brief <brief-path>
 ```
 
 Exit `0` → proceed. Exit `1` → stop; tell the user to run `/website-factory:validate-brief <brief-path>` (optionally with `--fix`) first. Exit `2` → stop; report the load error.
@@ -67,7 +67,7 @@ Exit `0` → proceed. Exit `1` → stop; tell the user to run `/website-factory:
 **Plan input:**
 
 ```bash
-./bin/wf-validate-brief <plan-path> --schema schemas/site-plan.schema.json
+${CLAUDE_PLUGIN_ROOT}/bin/wf-validate-brief <plan-path> --schema ${CLAUDE_PLUGIN_ROOT}/schemas/site-plan.schema.json
 ```
 
 Same exit-code rules. If the plan does not validate, stop and tell the user to re-run `/website-factory:plan-site` against the brief it referenced.
@@ -104,7 +104,7 @@ Passing both `--starter` and `--archetype` skips `select-archetype`; the orchest
 ### 4 — Run the orchestrator
 
 ```bash
-./bin/wf-create-site --brief <path> --json [flags...]
+${CLAUDE_PLUGIN_ROOT}/bin/wf-create-site --brief <path> --json [flags...]
 ```
 
 Capture stdout (JSON summary) and stderr (human log). The script internally runs: `validate-brief` → `select-archetype` (unless skipped) → `create-site` → `copy-starter` → `apply-brief` → `render-manifest` → `smoke-check`.
@@ -174,5 +174,5 @@ See [`checklist.md`](checklist.md) for the post-scaffold sanity checklist.
 - [`../plan-site/SKILL.md`](../plan-site/SKILL.md) — when a plan exists, scaffolding uses its `chosenStarter` verbatim.
 - [`../build-site/SKILL.md`](../build-site/SKILL.md) — next phase; implements routes, sections, and content on top of the scaffold.
 - [`../archetype-selection/SKILL.md`](../archetype-selection/SKILL.md) — the decision-rule reference `select-archetype` consults.
-- [`../../bin/wf-create-site`](../../bin/wf-create-site), [`../../scripts/create-site.mjs`](../../scripts/create-site.mjs) — the orchestrator.
+- [`../.${CLAUDE_PLUGIN_ROOT}/bin/wf-create-site`](../.${CLAUDE_PLUGIN_ROOT}/bin/wf-create-site), [`../../scripts/create-site.mjs`](../../scripts/create-site.mjs) — the orchestrator.
 - [`../../docs/runtime-scripts.md`](../../docs/runtime-scripts.md) — the contract for every pipeline stage.

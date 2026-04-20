@@ -123,12 +123,50 @@ export function expandTilde(p) {
 }
 
 // Resolve the workspace root the factory will create site dirs under.
-// Order: explicit flag → WEBSITE_FACTORY_WORKSPACE_ROOT → userConfig default (~/websites).
+// Order: explicit flag → WEBSITE_FACTORY_WORKSPACE_ROOT env → plugin.json
+// userConfig `default_workspace_root` → hard fallback `~/websites`.
 // Returns an absolute path. Does NOT require the directory to exist.
 export function resolveWorkspaceRoot({ flagValue } = {}) {
-  const raw = flagValue || process.env.WEBSITE_FACTORY_WORKSPACE_ROOT || '~/websites';
+  const raw = flagValue
+    || process.env.WEBSITE_FACTORY_WORKSPACE_ROOT
+    || readUserConfigDefault('default_workspace_root')
+    || '~/websites';
   const expanded = expandTilde(raw);
   return isAbsolute(expanded) ? expanded : resolve(process.cwd(), expanded);
+}
+
+// Read a `default` from plugin.json#userConfig.<key>. Cached; returns null
+// (not a string) on any miss so callers can fall through. Source of truth is
+// the plugin manifest, so userConfig defaults can't drift from what ships.
+let pluginManifestCache = null;
+export function readUserConfigDefault(key) {
+  if (!key) return null;
+  if (pluginManifestCache === null) {
+    const root = process.env.CLAUDE_PLUGIN_ROOT
+      ? resolve(process.env.CLAUDE_PLUGIN_ROOT)
+      : resolvePluginRoot();
+    const manifestPath = resolve(root, '.claude-plugin/plugin.json');
+    try {
+      pluginManifestCache = existsSync(manifestPath)
+        ? JSON.parse(readFileSync(manifestPath, 'utf8'))
+        : {};
+    } catch {
+      pluginManifestCache = {};
+    }
+  }
+  const entry = pluginManifestCache.userConfig && pluginManifestCache.userConfig[key];
+  return entry && typeof entry.default === 'string' ? entry.default : null;
+}
+
+// Locate the plugin repo root when CLAUDE_PLUGIN_ROOT is not set — used by
+// tests and direct `node scripts/*.mjs` invocations from the repo.
+function resolvePluginRoot() {
+  let dir = dirname(fileURLToPath(import.meta.url));
+  for (let i = 0; i < 5; i++) {
+    if (existsSync(resolve(dir, '.claude-plugin/plugin.json'))) return dir;
+    dir = resolve(dir, '..');
+  }
+  return resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 }
 
 export function ensureDir(dirPath) {

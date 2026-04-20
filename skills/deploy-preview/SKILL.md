@@ -3,7 +3,7 @@ name: deploy-preview
 description: Prepare a QA-passing site for a preview deployment on Cloudflare Pages, Netlify, or Vercel. Picks the host from plan.hostingPlan.platform → brief.hostingPlatform → starter's hostingDefault. Writes the committable host-config file (vercel.json / netlify.toml / wrangler + _headers), the env schema (.env.preview.example), and security headers per security-baseline. Writes host-specific setup docs when credentials are missing. Never commits secrets, never pushes to production.
 argument-hint: [site-dir]
 disable-model-invocation: true
-allowed-tools: Read, Write, Edit, Glob, Grep, Bash(mkdir:*), Bash(ls:*), Bash(cat:*), Bash(pnpm -C:*), Bash(node scripts/render-manifest.mjs:*), Bash(node scripts/smoke-check.mjs:*), Bash(./bin/wf-render-manifest:*), Bash(./bin/wf-smoke-check:*)
+allowed-tools: Read, Write, Edit, Glob, Grep, Bash(mkdir:*), Bash(ls:*), Bash(cat:*), Bash(pnpm -C:*), Bash(node ${CLAUDE_PLUGIN_ROOT}/scripts/render-manifest.mjs:*), Bash(node ${CLAUDE_PLUGIN_ROOT}/scripts/smoke-check.mjs:*), Bash(${CLAUDE_PLUGIN_ROOT}/bin/wf-render-manifest:*), Bash(${CLAUDE_PLUGIN_ROOT}/bin/wf-smoke-check:*)
 ---
 
 # deploy-preview
@@ -209,8 +209,8 @@ One page, always:
 ### 9 — Re-render artifacts
 
 ```bash
-./bin/wf-render-manifest --project <site-dir>
-./bin/wf-smoke-check --project <site-dir>
+${CLAUDE_PLUGIN_ROOT}/bin/wf-render-manifest --project <site-dir>
+${CLAUDE_PLUGIN_ROOT}/bin/wf-smoke-check --project <site-dir>
 ```
 
 Both should exit `0`. The render-manifest now reflects the new deploy-host metadata in `site-manifest.json`; smoke-check verifies nothing regressed.

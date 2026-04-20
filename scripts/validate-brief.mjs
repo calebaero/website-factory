@@ -29,7 +29,7 @@ for (let i = 0; i < args.length; i++) {
   const a = args[i];
   if (a === '--json') asJson = true;
   else if (a === '--fix') doFix = true;
-  else if (a === '--schema') { schemaPath = resolve(args[++i]); }
+  else if (a === '--schema') { schemaPath = resolveSchemaPath(args[++i]); }
   else if (a === '--help' || a === '-h') { printHelp(); process.exit(0); }
   else if (a.startsWith('--')) { die(`Unknown flag: ${a}`); }
   else if (path === null) path = resolve(a);
@@ -37,6 +37,15 @@ for (let i = 0; i < args.length; i++) {
 }
 
 if (!path) { printHelp(); process.exit(2); }
+
+function resolveSchemaPath(input) {
+  if (!input) return schemaPath;
+  const cwdResolved = resolve(input);
+  if (existsSync(cwdResolved)) return cwdResolved;
+  const pluginResolved = resolve(repoRoot, input);
+  if (existsSync(pluginResolved)) return pluginResolved;
+  return cwdResolved;
+}
 
 function printHelp() {
   process.stdout.write(

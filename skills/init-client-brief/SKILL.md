@@ -3,7 +3,7 @@ name: init-client-brief
 description: Create a new client site-brief at sites/<client-slug>/site-brief.json by walking the user through the minimum questions required to kick off planning. Asks only for fields the brief template leaves blank, in logical groups. Produces a canonical JSON brief and validates it before finishing.
 argument-hint: <client-slug>
 disable-model-invocation: true
-allowed-tools: Read, Write, Bash(mkdir:*), Bash(node scripts/validate-brief.mjs:*), Bash(./bin/wf-validate-brief:*), Bash(date:*)
+allowed-tools: Read, Write, Bash(mkdir:*), Bash(node ${CLAUDE_PLUGIN_ROOT}/scripts/validate-brief.mjs:*), Bash(${CLAUDE_PLUGIN_ROOT}/bin/wf-validate-brief:*), Bash(date:*)
 ---
 
 # init-client-brief
@@ -110,7 +110,7 @@ Before writing to disk, apply these transformations in memory:
 Run:
 
 ```bash
-./bin/wf-validate-brief sites/<client-slug>/site-brief.json
+${CLAUDE_PLUGIN_ROOT}/bin/wf-validate-brief sites/<client-slug>/site-brief.json
 ```
 
 Report the validator's output. If errors remain, list them and offer to re-open the specific fields.

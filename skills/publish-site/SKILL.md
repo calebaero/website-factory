@@ -3,7 +3,7 @@ name: publish-site
 description: Promote a preview-ready site to its production environment. Refuses to publish unless QA passed, deploy is preview-ready, the operator has verified the preview URL, and an explicit confirmation phrase is typed. Flips DNS / production-branch settings and re-checks security headers. Writes notes/publish-summary.md and the final marker update. Never bypasses QA or credential gates.
 argument-hint: [site-dir]
 disable-model-invocation: true
-allowed-tools: Read, Write, Edit, Glob, Grep, Bash(mkdir:*), Bash(ls:*), Bash(cat:*), Bash(curl -I:*), Bash(curl -sI:*), Bash(pnpm -C:*), Bash(node scripts/render-manifest.mjs:*), Bash(node scripts/smoke-check.mjs:*), Bash(./bin/wf-render-manifest:*), Bash(./bin/wf-smoke-check:*)
+allowed-tools: Read, Write, Edit, Glob, Grep, Bash(mkdir:*), Bash(ls:*), Bash(cat:*), Bash(curl -I:*), Bash(curl -sI:*), Bash(pnpm -C:*), Bash(node ${CLAUDE_PLUGIN_ROOT}/scripts/render-manifest.mjs:*), Bash(node ${CLAUDE_PLUGIN_ROOT}/scripts/smoke-check.mjs:*), Bash(${CLAUDE_PLUGIN_ROOT}/bin/wf-render-manifest:*), Bash(${CLAUDE_PLUGIN_ROOT}/bin/wf-smoke-check:*)
 ---
 
 # publish-site
@@ -55,7 +55,7 @@ The skill never writes outside `<site-dir>` and never touches `.env.*.local`.
 4. Require `workflowStatus.qa = "pass"` or `"pass-with-warnings"`. Any other state → stop. Set `workflowStatus.publish = "blocked-qa"` and point at `qa-report.md` + `fix-list.md`.
 5. Require `workflowStatus.deploy = "preview-ready"`. `"needs-credentials"` or `"blocked-qa"` → stop. Set `workflowStatus.publish = "blocked-deploy"` and point at `notes/deploy-<host>-setup.md` + `/website-factory:deploy-preview`.
 6. Re-read `qa-report.json`. If `summary.status = "fail"` or any `critical` finding is un-resolved, stop even if the marker disagrees — the marker can be stale. Rewrite `workflowStatus.qa` to match the report and block.
-7. Re-run `./bin/wf-smoke-check --project <site-dir>`. Must exit `0`. Any non-zero → stop → `workflowStatus.publish = "blocked-smoke"`.
+7. Re-run `${CLAUDE_PLUGIN_ROOT}/bin/wf-smoke-check --project <site-dir>`. Must exit `0`. Any non-zero → stop → `workflowStatus.publish = "blocked-smoke"`.
 8. Read `marker.history[]` for the most recent `deploy-preview:preview-ready` event. If absent → stop; preview was never confirmed. If present but older than 14 days and `plan.launchPlan.re-verify-window-days` is set, warn and require the operator to re-run deploy-preview.
 
 If any gate fails, write nothing to `notes/publish-*` and leave prior summaries intact. Print the exact failing gate and the skill that resolves it.
@@ -216,8 +216,8 @@ After the operator types the confirmation phrase (step 6) and confirms they have
 ### 9 — Re-render artifacts and set the final marker
 
 ```bash
-./bin/wf-render-manifest --project <site-dir>
-./bin/wf-smoke-check --project <site-dir>
+${CLAUDE_PLUGIN_ROOT}/bin/wf-render-manifest --project <site-dir>
+${CLAUDE_PLUGIN_ROOT}/bin/wf-smoke-check --project <site-dir>
 ```
 
 Both should exit `0`.

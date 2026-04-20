@@ -2,9 +2,11 @@
 // rr-* refusal rules, the fc-* forbidden combinations, the --override flag,
 // and the exit-code contract (0 clean, 1 blocked, 2 load-error).
 //
-// The shipped brief-valid fixture declares technologyStackPreference=nextjs,
-// which fires rr-006. Tests that want a clean selection modify a temp copy
-// to set a supported stack preference.
+// The rr-006 tests use brief-unsupported-stack.json (technologyStackPreference
+// = "nextjs", which is schema-valid but pipeline-blocked). All other tests use
+// withBrief({}) which starts from brief-valid.json and overrides
+// technologyStackPreference to "no-preference" so the specific rule under test
+// fires in isolation.
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

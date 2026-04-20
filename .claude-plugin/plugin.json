@@ -2,6 +2,13 @@
   "name": "website-factory",
   "description": "End-to-end Claude Code plugin for agency-style website production: client intake, planning, starter kits, build orchestration, CMS/data wiring, QA, and deployment — packaged as a reusable factory so every new site follows the same proven pipeline.",
   "version": "0.1.0-alpha.1",
+  "author": {
+    "name": "Caleb Kennedy",
+    "email": "dev@bluedeltajeans.com"
+  },
+  "homepage": "https://github.com/calebaero/website-factory",
+  "repository": "https://github.com/calebaero/website-factory.git",
+  "license": "MIT",
   "keywords": [
     "website",
     "agency",

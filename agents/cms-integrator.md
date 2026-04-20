@@ -85,8 +85,8 @@ Starter doesn't ship Sanity packages. Write `<site-dir>/notes/cms-sanity-manual.
 
 6. **Re-render artifacts.**
    ```bash
-   ./bin/wf-render-manifest --project <site-dir>
-   ./bin/wf-smoke-check --project <site-dir>
+   ${CLAUDE_PLUGIN_ROOT}/bin/wf-render-manifest --project <site-dir>
+   ${CLAUDE_PLUGIN_ROOT}/bin/wf-smoke-check --project <site-dir>
    ```
    Both must exit `0`.
 
