@@ -185,6 +185,54 @@ test('readUserConfigDefault: returns default for known key', () => {
   assert.equal(mod.readUserConfigDefault('default_package_manager'), 'pnpm');
 });
 
+// ---------- resolvePackageManager ----------
+
+test('resolvePackageManager: starter-pinned wins over everything', () => {
+  assert.equal(mod.resolvePackageManager({ starterCommand: 'pnpm install', flagValue: 'npm' }), 'pnpm');
+  assert.equal(mod.resolvePackageManager({ starterCommand: 'npm install' }), 'npm');
+  assert.equal(mod.resolvePackageManager({ starterCommand: 'yarn install' }), 'yarn');
+  assert.equal(mod.resolvePackageManager({ starterCommand: 'bun install' }), 'bun');
+});
+
+test('resolvePackageManager: falls through to userConfig when starter unpinned', () => {
+  // plugin.json default = pnpm
+  assert.equal(mod.resolvePackageManager({}), 'pnpm');
+  assert.equal(mod.resolvePackageManager({ starterCommand: null }), 'pnpm');
+});
+
+test('resolvePackageManager: explicit flag beats userConfig when starter unpinned', () => {
+  assert.equal(mod.resolvePackageManager({ flagValue: 'yarn' }), 'yarn');
+});
+
+// ---------- resolvePreviewPlatform ----------
+
+test('resolvePreviewPlatform: flag > plan > brief > userConfig > starter > fallback', () => {
+  // flag wins
+  assert.equal(mod.resolvePreviewPlatform({ flagValue: 'netlify', brief: { hostingPlatform: 'vercel' } }), 'netlify');
+  // plan wins over brief when flag absent
+  assert.equal(mod.resolvePreviewPlatform({
+    plan: { hostingPlan: { platform: 'cloudflare' } },
+    brief: { hostingPlatform: 'vercel' },
+  }), 'cloudflare');
+  // brief wins when no plan and hostingPlatform is a real choice
+  assert.equal(mod.resolvePreviewPlatform({ brief: { hostingPlatform: 'netlify' } }), 'netlify');
+  // brief 'no-preference' is ignored, agency default used (plugin.json = vercel)
+  assert.equal(mod.resolvePreviewPlatform({ brief: { hostingPlatform: 'no-preference' } }), 'vercel');
+  // starter default used when everything else absent and userConfig unset
+  //   — userConfig IS set in plugin.json to 'vercel', so it wins over starter.
+  assert.equal(mod.resolvePreviewPlatform({ starterHosting: { default: 'cloudflare' } }), 'vercel');
+});
+
+// ---------- resolvePublishMode ----------
+
+test('resolvePublishMode: flag > brief > userConfig > fallback', () => {
+  assert.equal(mod.resolvePublishMode({ flagValue: 'staging' }), 'staging');
+  assert.equal(mod.resolvePublishMode({ brief: { publishMode: 'production' } }), 'production');
+  // plugin.json default = preview
+  assert.equal(mod.resolvePublishMode({}), 'preview');
+  assert.equal(mod.resolvePublishMode({ brief: {} }), 'preview');
+});
+
 // ---------- starter manifest reader ----------
 
 test('readStarterManifest: reads astro-brochure', () => {
