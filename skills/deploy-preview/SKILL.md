@@ -71,8 +71,9 @@ Resolution order:
 
 1. `plan.hostingPlan.platform` if plan exists and platform is one of `vercel` / `netlify` / `cloudflare`.
 2. `brief.hostingPlatform` if it is one of the three.
-3. `starters/<chosenStarter>/starter.json#hosting.default` (always `vercel` today).
-4. If no resolution lands in the supported set, stop and ask the user to pick one.
+3. Agency-wide `userConfig.default_preview_platform` from `.claude-plugin/plugin.json` — lets the operator set an agency default once instead of per brief. One of `vercel` / `netlify` / `cloudflare` / `local`.
+4. `starters/<chosenStarter>/starter.json#hosting.default` (always `vercel` today).
+5. If no resolution lands in the supported set, stop and ask the user to pick one.
 
 Cross-check the chosen host against `starter.json#hosting.alsoSupported`. If unsupported (e.g. someone picked a host the starter doesn't list), stop with a clear message and the supported set.
 

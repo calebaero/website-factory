@@ -10,7 +10,7 @@ Run before `workflowStatus.deploy` is written. Missing gates stay `needs-credent
 
 ## Host selection
 
-- [ ] Host resolved from (in order) `plan.hostingPlan.platform` → `brief.hostingPlatform` → starter default.
+- [ ] Host resolved from (in order) `plan.hostingPlan.platform` → `brief.hostingPlatform` → `userConfig.default_preview_platform` → starter default.
 - [ ] Chosen host appears in `starter.json#hosting.alsoSupported` (or is the default).
 - [ ] Host recorded in `marker.deployHost` and in `notes/deploy-summary.md`.
 

@@ -1,0 +1,18 @@
+{
+  "briefVersion": "1.0.0",
+  "businessName": "Acme Widgets Members",
+  "businessDescription": "A small manufacturer of industrial widgets with a members-only procurement portal.",
+  "targetAudience": "Authenticated wholesale buyers across the Midwest.",
+  "websiteGoal": "Give authenticated buyers self-serve access to catalogs and quote history.",
+  "pagesRequired": [
+    { "slug": "home",    "title": "Home",    "priority": "must-have" },
+    { "slug": "catalog", "title": "Catalog", "priority": "must-have" },
+    { "slug": "account", "title": "Account", "priority": "must-have" }
+  ],
+  "designStyle": "corporate",
+  "toneOfVoice": "professional",
+  "technologyStackPreference": "sveltekit",
+  "hostingPlatform": "vercel",
+  "publishMode": "preview",
+  "requiredFeatures": ["members-login"]
+}

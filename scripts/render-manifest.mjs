@@ -29,7 +29,8 @@ import { resolve, relative, join } from 'node:path';
 import {
   parseArgs, die, repoRootFromScript, readJson, writeJson, writeMarker,
   readMarker, readStarterManifest, resolveSiteProfilePath,
-  resolveDesignTokensPath, normalizeHex,
+  resolveDesignTokensPath, normalizeHex, resolvePackageManager,
+  resolvePublishMode,
 } from './lib/wf-common.mjs';
 import { writeFileSync } from 'node:fs';
 
@@ -120,7 +121,7 @@ const manifest = {
   requiredFeatures: Array.isArray(brief.requiredFeatures) ? brief.requiredFeatures : [],
   hostingPlatform: brief.hostingPlatform || null,
   cmsPreference: brief.cmsPreference || null,
-  publishMode: brief.publishMode || 'preview',
+  publishMode: resolvePublishMode({ brief }),
   integrations: Array.isArray(brief.integrations) ? brief.integrations : [],
   workflowStatus: marker.workflowStatus || {},
   notes: brief.notes ? brief.notes.slice(0, 2000) : null,
@@ -327,9 +328,10 @@ function renderBuildStatus({ marker, brief, starter, manifest, seed }) {
   }
   lines.push('');
 
+  const pm = resolvePackageManager({ starterCommand: starter.commands && starter.commands.install });
   lines.push('## Next steps');
   lines.push('');
-  lines.push('1. Run `pnpm install` in this project directory.');
+  lines.push(`1. Run \`${pm} install\` in this project directory.`);
   lines.push('2. Run the project\'s dev command (see the starter `README.md`).');
   lines.push('3. When ready, invoke the build-site skill to customize components and content.');
   lines.push('');

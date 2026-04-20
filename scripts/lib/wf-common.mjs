@@ -135,6 +135,56 @@ export function resolveWorkspaceRoot({ flagValue } = {}) {
   return isAbsolute(expanded) ? expanded : resolve(process.cwd(), expanded);
 }
 
+// Resolve the package manager the factory should recommend for install/dev
+// commands. Priority:
+//   1. starter-pinned PM (starterCommand "pnpm install" → pnpm) — starters
+//      pin their PM because lockfiles are PM-specific; overriding breaks
+//      reproducibility.
+//   2. explicit flag (rare — only for starters that declare flexibility)
+//   3. userConfig `default_package_manager`
+//   4. hard fallback 'pnpm'.
+// Pass `starterPinned=true` to force step 1 when the starter's commands
+// declare a PM, so callers don't have to re-parse.
+export function resolvePackageManager({ starterCommand, flagValue, starterPinned = true } = {}) {
+  if (starterPinned && starterCommand) {
+    const m = String(starterCommand).match(/^(pnpm|npm|yarn|bun)\b/);
+    if (m) return m[1];
+  }
+  return flagValue
+    || readUserConfigDefault('default_package_manager')
+    || 'pnpm';
+}
+
+// Resolve the preview / hosting platform for deploy phase. Priority:
+//   1. explicit flag (--platform)
+//   2. brief.hostingPlatform when not 'no-preference'
+//   3. plan.hostingPlan.platform
+//   4. userConfig `default_preview_platform`
+//   5. starter hosting.default
+//   6. hard fallback 'vercel'.
+// Returns one of 'vercel' | 'netlify' | 'cloudflare' | 'local' when wired
+// correctly. Caller is responsible for validating against starter support.
+export function resolvePreviewPlatform({ flagValue, brief, plan, starterHosting } = {}) {
+  if (flagValue) return flagValue;
+  if (plan && plan.hostingPlan && plan.hostingPlan.platform) return plan.hostingPlan.platform;
+  if (brief && brief.hostingPlatform && brief.hostingPlatform !== 'no-preference') return brief.hostingPlatform;
+  const agency = readUserConfigDefault('default_preview_platform');
+  if (agency) return agency;
+  if (starterHosting && starterHosting.default) return starterHosting.default;
+  return 'vercel';
+}
+
+// Resolve the publish-lifecycle mode (preview | staging | production).
+// Priority: explicit flag → brief.publishMode → userConfig → 'preview'.
+// The site-brief schema's `publishMode` field is a per-brief override of
+// the agency default; when it's absent, fall through to the plugin's
+// userConfig. This function is read at render-manifest time.
+export function resolvePublishMode({ flagValue, brief } = {}) {
+  if (flagValue) return flagValue;
+  if (brief && typeof brief.publishMode === 'string' && brief.publishMode) return brief.publishMode;
+  return readUserConfigDefault('default_publish_mode') || 'preview';
+}
+
 // Read a `default` from plugin.json#userConfig.<key>. Cached; returns null
 // (not a string) on any miss so callers can fall through. Source of truth is
 // the plugin manifest, so userConfig defaults can't drift from what ships.

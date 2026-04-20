@@ -51,14 +51,14 @@
         "faq",
         "multi-language",
         "analytics",
-        "chat-widget"
+        "chat-widget",
+        "search"
       ],
       "disallowedFeatures": [
         "events-calendar",
         "booking",
         "ticketing",
         "listings",
-        "search",
         "members-login",
         "e-commerce",
         "donations"
@@ -227,6 +227,7 @@
         "listings",
         "search",
         "booking",
+        "ticketing",
         "members-login",
         "e-commerce",
         "donations"
