@@ -2,24 +2,24 @@
 
 An end-to-end Claude Code plugin for agency-style website production. It turns a single client intake into a repeatable pipeline: plan → scaffold from a starter kit → orchestrate the build → wire CMS and data → run QA → ship. Every site that comes out the other end follows the same vetted process.
 
-> **Status:** Unreleased. First user-facing commands shipped: `init-client-brief`, `validate-brief`, `plan-site`. See [`plugin-roadmap.md`](plugin-roadmap.md) and [`CHANGELOG.md`](CHANGELOG.md).
+> **Status:** `0.1.0-alpha.1` — the full intake → plan → scaffold → build → CMS → QA → deploy pipeline is shipped and runnable. Marketplace packaging (phase 8) is the current work. See [`plugin-roadmap.md`](plugin-roadmap.md) and [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Why this exists
 
 Agencies repeat the same website-build motions for every new client: gather requirements, pick a stack, stand up a repo, wire a CMS, QA, deploy. `website-factory` makes that pipeline a first-class plugin so the agency runs its playbook by invoking Claude Code instead of re-deriving it each time.
 
-## What's in the box (once built out)
+## What's in the box
 
 - **Intake** — structured client discovery captured into a typed brief.
-- **Planning** — site map, content model, stack choice, milestones.
-- **Starter kits** — opinionated project templates under `starters/`.
-- **Build orchestration** — scaffolding, environment, package install, first deploy.
-- **CMS / data** — content model deployment, seeding, preview wiring.
-- **QA** — accessibility, performance, link checks, visual regression.
-- **Deployment** — preview / staging / production promotion gates.
-- **Marketplace packaging** — clean releases tagged for distribution.
+- **Planning** — archetype pick, sitemap, content model, design tokens, implementation backlog.
+- **Starter kits** — three opinionated project templates under `starters/` (`astro-brochure`, `astro-sanity`, `sveltekit-business`).
+- **Build orchestration** — scaffold a workspace, patch the starter from the brief, wire features, drive content population.
+- **CMS / data** — Sanity (editable_brochure) and Supabase (app_lite) model deployment + seeding + preview wiring.
+- **QA** — accessibility, performance, content, SEO, conversion, and security passes with a single `qa-report.json`.
+- **Deployment** — preview / staging / production promotion gates driven by `default_publish_mode`.
+- **Marketplace packaging** — clean releases tagged for distribution (in progress).
 
-Each phase lives in the roadmap and will be fleshed out with skills, agents, and hooks over time.
+Each phase is wired up with dedicated skills, agents, and scripts — see [`plugin-roadmap.md`](plugin-roadmap.md) for the component map.
 
 ## Install (dev)
 
@@ -32,9 +32,9 @@ npm run tree
 
 The installed plugin itself does **not** require `npm install`. Only this repo's local development harness does.
 
-## First working command flow
+## End-to-end command flow
 
-The intake → planning path ships today. Three manual skills, one artifact each:
+Every phase is a user-invocable skill. The happy path, one artifact tree per client:
 
 ```
 /website-factory:init-client-brief <client-slug>
@@ -49,11 +49,30 @@ The intake → planning path ships today. Three manual skills, one artifact each
   → sites/<client-slug>/content-model.json
   → sites/<client-slug>/design-tokens.json
   → sites/<client-slug>/implementation-backlog.md
+
+/website-factory:scaffold-site sites/<client-slug>/site-plan.json
+  → <workspace_root>/<client-slug>/                (fresh project from chosen starter)
+  → <workspace_root>/<client-slug>/.website-factory-project.json  (marker + todos)
+
+/website-factory:build-site <workspace_root>/<client-slug>
+  → pages populated, features wired, design tokens applied, dev build green
+
+/website-factory:add-cms <workspace_root>/<client-slug>
+  → deployed content model (Sanity) or migrated schema (Supabase), seeded
+
+/website-factory:qa-site <workspace_root>/<client-slug>
+  → sites/<client-slug>/qa-report.json
+
+/website-factory:deploy-preview <workspace_root>/<client-slug>
+  → live preview URL recorded in the marker
+
+/website-factory:publish-site <workspace_root>/<client-slug>
+  → promoted to staging / production per publishMode
 ```
 
-The planner **does not scaffold** a project — that arrives with the `scaffold-site` skill in the next phase. It only picks the production archetype (`brochure` / `editable_brochure` / `app_lite`), resolves design tokens, and writes the five review artifacts above.
+Prefer to run the whole thing? `/website-factory:run` chains every phase and is resumable — a second invocation picks up at the first incomplete phase in the marker.
 
-Both `validate-brief` and `plan-site` are also runnable directly from the shell via the `bin/` wrappers:
+Most scripts are also runnable directly from the shell via the `bin/` wrappers (`${CLAUDE_PLUGIN_ROOT}/bin/wf-*` when running from a client workspace, or `./bin/wf-*` from the plugin repo):
 
 ```bash
 ./bin/wf-validate-brief sites/<client-slug>/site-brief.json --fix
@@ -185,12 +204,13 @@ Expected output on a clean tree:
 [OK ] starters: archetype.starter dirs and manifests exist
 [OK ] validate-brief: shipped valid fixture exits 0
 [OK ] validate-brief: shipped invalid fixture exits 1
-[OK ] select-archetype: valid fixture blocks on rr-006 (nextjs preference)
+[OK ] select-archetype: valid fixture picks a supported starter
+[OK ] select-archetype: unsupported-stack fixture blocks on rr-006
 [OK ] create-site: full pipeline on tmp workspace
 [OK ] claude plugin validate .
 [OK ] node --test tests/
 
-PASS — 11 passed, 0 failed, 0 skipped.
+PASS — 12 passed, 0 failed, 0 skipped.
 ```
 
 If `claude` is not on PATH, that one step auto-skips; pass `--skip-claude-validate` to force-skip, `--skip-tests` to skip the `node --test` pass, or `--json` for machine-readable output.
@@ -230,8 +250,8 @@ The `run` orchestrator chains `validate-brief → plan-site → scaffold-site �
 
 Before submitting to a plugin marketplace:
 
-1. `npm run dev:check` is green (all 11 steps pass).
-2. `claude plugin validate .` exits 0. A soft `author: No author information provided` warning is the only acceptable residual — fill in `author` in `.claude-plugin/plugin.json` to silence it.
+1. `npm run dev:check` is green (all 12 steps pass).
+2. `claude plugin validate .` exits 0 with no warnings.
 3. `CHANGELOG.md` has an entry for the release, and `plugin.json#version` matches.
 4. `docs/release-checklist.md` items are all checked.
 5. `sites/` and client workspaces under `~/websites/` are excluded from the package. The plugin only ships `.claude-plugin/`, `skills/`, `agents/`, `hooks/`, `scripts/`, `starters/`, `config/`, `schemas/`, `examples/`, `templates/`, `bin/`, `docs/`, `README.md`, `CHANGELOG.md`.
@@ -241,4 +261,4 @@ See [`docs/release-checklist.md`](docs/release-checklist.md) for the full pre-re
 
 ## License
 
-TBD.
+MIT — see [`.claude-plugin/plugin.json`](.claude-plugin/plugin.json).

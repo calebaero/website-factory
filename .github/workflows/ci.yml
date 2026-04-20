@@ -1,0 +1,35 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  dev-check:
+    name: dev:check (node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ['22.12']
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node ${{ matrix.node }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+
+      # The plugin itself has zero runtime npm deps, and the dev harness
+      # (`scripts/dev-check.mjs`) runs on Node built-ins only. No npm install
+      # step is required.
+      #
+      # `claude plugin validate .` inside dev:check auto-skips when the Claude
+      # CLI is not on PATH, so CI skips that one sub-step but still runs the
+      # manifest validator, structural checks, fixture pipelines, and
+      # `node --test tests/`.
+      - name: Run dev:check
+        run: node scripts/dev-check.mjs --skip-claude-validate

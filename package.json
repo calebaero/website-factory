@@ -5,7 +5,7 @@
   "description": "Local development harness for the website-factory Claude Code plugin. Not shipped with the installed plugin — the plugin itself has no npm runtime dependency.",
   "type": "module",
   "engines": {
-    "node": ">=20"
+    "node": ">=22.12"
   },
   "scripts": {
     "check": "node scripts/validate-plugin.mjs && node scripts/tree.mjs --summary",
